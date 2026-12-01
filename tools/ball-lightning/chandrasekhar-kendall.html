@@ -1,0 +1,489 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chandrasekhar–Kendall | ChipChirp</title><style>:root{color-scheme:dark;--font-size-base:16px;--foreground:#eee;--background:#0f0e15;--muted-foreground:#aaa;--border:#39353f;--viz-series-1:#3998a4;--viz-series-2:#67dce8;--viz-series-3:#c0f7fa}*{box-sizing:border-box}body{margin:0;background:var(--background);color:var(--foreground);font:16px/1.7 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1000px;margin:auto;padding:24px 20px}h1,h2{font-weight:900;letter-spacing:-1px;line-height:1.4;margin:0}a{color:#a67ca8}p,.text-muted{color:#aaa}.text-small{font-size:13px}.sf-stage{border:1px solid #39353f;background:#09080f}.viz-controls{display:flex;flex-wrap:wrap;gap:12px}.form-label{display:grid;gap:4px}.form-check{display:inline-flex;align-items:center;gap:6px}button,select{font:inherit;background:#211e27;color:#eee;border:1px solid #48434d;padding:8px;border-radius:3px}button:hover,select:hover{border-color:#a67ca8}input{accent-color:#a67ca8}canvas{cursor:grab}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tabular-nums{font-variant-numeric:tabular-nums}</style><main><a href="./">Ball Lightning &amp; Electromagnetic Fields</a><h1>Chandrasekhar–Kendall</h1><div id="spherical-field-v1">
+  <style>
+    #spherical-field-v1 { display:grid; gap:calc(var(--font-size-base) * 1); color:var(--foreground); }
+    #spherical-field-v1 .sf-heading { padding-inline-end:96px; }
+    #spherical-field-v1 .sf-heading h2 { margin-bottom:calc(var(--font-size-base) * .25); }
+    #spherical-field-v1 .sf-stage { min-width:0; position:relative; }
+    #spherical-field-v1 canvas { display:block; width:100%; height:410px; touch-action:none; }
+    #spherical-field-v1 .sf-legend { display:flex; flex-wrap:wrap; gap:calc(var(--font-size-base) * 1); align-items:center; }
+    #spherical-field-v1 .sf-swatch { display:inline-block; width:20px; height:0; margin-inline-end:5px; vertical-align:middle; border-top:3px solid var(--viz-series-1); }
+    #spherical-field-v1 .sf-middle { border-top-color:var(--viz-series-2); }
+    #spherical-field-v1 .sf-inner { border-top-color:var(--viz-series-3); }
+    #spherical-field-v1 .sf-toolbar { display:flex; flex-wrap:wrap; gap:calc(var(--font-size-base) * .75); align-items:center; }
+    #spherical-field-v1 .sf-info { display:flex; flex-wrap:wrap; gap:calc(var(--font-size-base) * 1); }
+    #spherical-field-v1 [hidden] { display:none !important; }
+    @media(max-width:420px) { #spherical-field-v1 canvas { height:340px; } }
+  </style>
+
+  <div class="sf-heading">
+    <h2>Spherical field</h2>
+    <span class="text-small text-muted">Chandrasekhar–Kendall · stationary equilibrium</span>
+  </div>
+
+  <div class="sf-stage">
+    <canvas id="sf-canvas" class="cursor-interaction" role="img" aria-label="Rotatable three-dimensional spherical magnetic field. Six winding field lines occupy three nested toroidal flux surfaces within a spherical boundary. Drag to rotate; use the View selector for keyboard-accessible orientations." aria-describedby="sf-description">A sphere containing winding magnetic field lines.</canvas>
+    <span class="sr-only" id="sf-description">The sphere is a boundary, not a solid object. The magnetic field is tangent to it. Moving markers indicate direction along stationary field lines; they do not show particles. A cutaway hides the x-positive half to expose the interior.</span>
+  </div>
+
+  <div class="sf-legend">
+    <span class="text-small text-muted">Flux surfaces</span>
+    <label class="form-check"><input type="checkbox" class="form-check-input" id="sf-outer" checked><span class="form-check-label text-small"><span class="sf-swatch" aria-hidden="true"></span>Outer</span></label>
+    <label class="form-check"><input type="checkbox" class="form-check-input" id="sf-middle" checked><span class="form-check-label text-small"><span class="sf-swatch sf-middle" aria-hidden="true"></span>Middle</span></label>
+    <label class="form-check"><input type="checkbox" class="form-check-input" id="sf-inner" checked><span class="form-check-label text-small"><span class="sf-swatch sf-inner" aria-hidden="true"></span>Inner</span></label>
+  </div>
+
+  <div class="viz-controls">
+    <label class="form-label" for="sf-handedness">Handedness
+      <select class="form-select" id="sf-handedness"><option value="1">Right-handed</option><option value="-1">Left-handed</option></select>
+    </label>
+    <label class="form-label" for="sf-density">Field lines
+      <select class="form-select" id="sf-density"><option value="1">Sparse · 3</option><option value="2" selected>Balanced · 6</option><option value="3">Dense · 9</option></select>
+    </label>
+    <label class="form-label" for="sf-view">View
+      <select class="form-select" id="sf-view"><option value="oblique">Oblique</option><option value="side">Equatorial</option><option value="top">Polar</option><option value="custom" hidden>Custom rotation</option></select>
+    </label>
+  </div>
+
+  <div class="sf-toolbar">
+    <button type="button" class="btn btn-primary" id="sf-play">Pause tracers</button>
+    <label class="form-check"><input type="checkbox" class="form-check-input" id="sf-shell" checked><span class="form-check-label">Sphere boundary</span></label>
+    <label class="form-check"><input type="checkbox" class="form-check-input" id="sf-cutaway"><span class="form-check-label">Half cutaway</span></label>
+  </div>
+  <div class="sf-info text-small text-muted">
+    <span id="sf-gesture">Drag to rotate</span>
+    <span class="tabular-nums" id="sf-eigenvalue">αR = +4.493</span>
+    <span id="sf-status" aria-live="polite">Direction markers moving</span>
+  </div>
+  <span class="sr-only" aria-live="polite" id="sf-announce"></span>
+</div>
+<script>
+(() => {
+  'use strict';
+  /* Lowest axisymmetric Chandrasekhar–Kendall field in a sphere.
+ * curl B = handedness * 4.493409457909064 / R * B; div B = 0.
+ * B dot n = 0 at r=R; B(0) = amplitude * z-hat.
+ * This specifies a static interior field and its boundary, not an isolated
+ * self-confined plasma or a dynamical ball-lightning solution.
+ */
+class SpheromakField {
+  constructor({ handedness = 1, radius = 1, amplitude = 1 } = {}) {
+    if (!(radius > 0 && amplitude > 0)) throw new Error('radius and amplitude must be positive');
+    this.handedness = handedness < 0 ? -1 : 1;
+    this.radius = radius;
+    this.amplitude = amplitude;
+    this.root = 4.493409457909064;
+    this.alpha = this.handedness * this.root / radius;
+    // The magnetic axis is a circle at z=0, where dψ/dρ=0 and Bz=0.
+    let lo = 0.1, hi = this.root;
+    for (let i = 0; i < 64; i++) {
+      const u = (lo + hi) / 2;
+      if (Math.sin(u) / u - this._f(u) > 0) lo = u; else hi = u;
+    }
+    this.axisRadius = radius * (lo + hi) / (2 * this.root);
+    this.maxFlux = this.flux(this.axisRadius, 0, 0);
+  }
+
+  // f(u)=j1(u)/u. Its Taylor series avoids cancellation near the origin.
+  _f(u) {
+    const q = u * u;
+    if (Math.abs(u) < 0.05)
+      return 1 / 3 + q * (-1 / 30 + q * (1 / 840 + q * (-1 / 45360 + q / 3991680)));
+    return (Math.sin(u) - u * Math.cos(u)) / (u * u * u);
+  }
+
+  field(x, y, z, out = [0, 0, 0]) {
+    const X = x / this.radius, Y = y / this.radius, Z = z / this.radius;
+    const r2 = X * X + Y * Y + Z * Z, u = this.root * Math.sqrt(r2), q = u * u;
+    const f = this._f(u);
+    let a, b;
+    if (u < 0.05) {
+      a = this.root * this.root * (1 / 10 + q * (-1 / 140 + q * (1 / 5040 - q / 332640)));
+      b = 1 + q * (-1 / 5 + q * (3 / 280 + q * (-1 / 3780 + q / 266112)));
+    } else {
+      const j0 = Math.sin(u) / u;
+      a = 1.5 * (3 * f - j0) / r2;
+      b = 1.5 * (j0 - f);
+    }
+    const c = this.handedness * 1.5 * this.root * f, A = this.amplitude;
+    out[0] = A * (a * X * Z - c * Y);
+    out[1] = A * (a * Y * Z + c * X);
+    out[2] = A * (b + a * Z * Z);
+    return out;
+  }
+
+  // Poloidal flux divided by 2π: B = ∇ψ × ∇φ + alpha ψ ∇φ.
+  // A field line remains on a constant-ψ torus; ψmax is the magnetic axis.
+  flux(x, y, z) {
+    const r = Math.hypot(x, y, z) / this.radius;
+    return 1.5 * this.amplitude * this._f(this.root * r) * (x * x + y * y);
+  }
+
+  seed(fraction, azimuth = 0, branch = 'inner') {
+    if (!(fraction > 0 && fraction < 1)) throw new Error('flux fraction must lie between 0 and 1');
+    const target = fraction * this.maxFlux;
+    let lo = branch === 'outer' ? this.axisRadius : 0;
+    let hi = branch === 'outer' ? this.radius : this.axisRadius;
+    for (let i = 0; i < 56; i++) {
+      const rho = (lo + hi) / 2, value = this.flux(rho, 0, 0);
+      if ((value < target) === (branch !== 'outer')) lo = rho; else hi = rho;
+    }
+    const rho = (lo + hi) / 2;
+    return [rho * Math.cos(azimuth), rho * Math.sin(azimuth), 0];
+  }
+
+  trace(seed, { step = 0.008, steps = 1600, direction = 1 } = {}) {
+    if (!(step > 0 && Number.isInteger(steps) && steps > 0)) throw new Error('positive step and integer steps required');
+    const R = this.radius, dir = direction < 0 ? -1 : 1;
+    let x = seed[0], y = seed[1], z = seed[2];
+    if (Math.hypot(x, y, z) > R) throw new Error('seed must be inside the sphere');
+    const points = new Float32Array(3 * (steps + 1));
+    points[0] = x; points[1] = y; points[2] = z;
+    const k1 = [0, 0, 0], k2 = [0, 0, 0], k3 = [0, 0, 0], k4 = [0, 0, 0];
+    const tangent = (a, b, c, out) => {
+      this.field(a, b, c, out);
+      const length = Math.hypot(out[0], out[1], out[2]);
+      if (length < 1e-12 * this.amplitude) return false;
+      const s = dir / length;
+      out[0] *= s; out[1] *= s; out[2] *= s;
+      return true;
+    };
+    const targetFlux = this.flux(x, y, z);
+    let count = 1, length = 0, maxRadius = Math.hypot(x, y, z), maxFluxDrift = 0, endReason = 'steps';
+    for (let i = 0; i < steps; i++) {
+      if (!tangent(x, y, z, k1)) { endReason = 'field-null'; break; }
+      let accepted = false, h = step, nx = x, ny = y, nz = z;
+      for (let retry = 0; retry < 14; retry++, h /= 2) {
+        const h2 = h / 2;
+        if (!tangent(x + h2 * k1[0], y + h2 * k1[1], z + h2 * k1[2], k2) ||
+            !tangent(x + h2 * k2[0], y + h2 * k2[1], z + h2 * k2[2], k3) ||
+            !tangent(x + h * k3[0], y + h * k3[1], z + h * k3[2], k4)) continue;
+        nx = x + h * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]) / 6;
+        ny = y + h * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]) / 6;
+        nz = z + h * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]) / 6;
+        if (Math.hypot(nx, ny, nz) <= R) { accepted = true; break; }
+      }
+      if (!accepted) { endReason = 'boundary'; break; }
+      length += Math.hypot(nx - x, ny - y, nz - z);
+      x = nx; y = ny; z = nz;
+      const index = 3 * count++;
+      points[index] = x; points[index + 1] = y; points[index + 2] = z;
+      maxRadius = Math.max(maxRadius, Math.hypot(x, y, z));
+      maxFluxDrift = Math.max(maxFluxDrift, Math.abs(this.flux(x, y, z) - targetFlux));
+    }
+    return {
+      points: count === steps + 1 ? points : points.slice(0, 3 * count), count, length,
+      targetFlux, fluxFraction: targetFlux / this.maxFlux, maxRadius, maxFluxDrift,
+      maxRelativeFluxDrift: maxFluxDrift / Math.max(Math.abs(targetFlux), 1e-14), endReason
+    };
+  }
+}
+
+
+
+  const root = document.getElementById('spherical-field-v1');
+  if (!root) return;
+  const q = id => root.querySelector('#sf-' + id);
+  const canvas = q('canvas');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) { q('status').textContent = 'Canvas is unavailable in this browser.'; return; }
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let animate = !reduceMotion.matches;
+  let yaw = -.65, elevation = .42;
+  let width = 0, height = 0, scale = 1;
+  let model, curves = [], grid = [], sliceRing = [];
+  let colors = {}, font = '', fontSize = 12;
+  let dirty = true, visible = true;
+  let previousStamp = 0, lastDraw = 0, tracerPhase = 0;
+  let pointer = null;
+  let basis = {};
+  const families = [
+    {id:'outer', fraction:.15, series:'--viz-series-1'},
+    {id:'middle', fraction:.50, series:'--viz-series-2'},
+    {id:'inner', fraction:.85, series:'--viz-series-3'}
+  ];
+  const depthBins = 22;
+
+  function resolveColor(name) {
+    const node = document.createElement('span');
+    node.hidden = true;
+    node.style.color = 'var(' + name + ')';
+    root.appendChild(node);
+    const value = getComputedStyle(node).color;
+    node.remove();
+    return value;
+  }
+
+  function readTheme() {
+    colors = {
+      foreground:resolveColor('--foreground'), muted:resolveColor('--muted-foreground'),
+      background:resolveColor('--background'), border:resolveColor('--border'),
+      series:families.map(f => resolveColor(f.series))
+    };
+    const styles = getComputedStyle(root);
+    font = styles.fontFamily;
+    fontSize = Math.max(11, (parseFloat(styles.fontSize)||14)*.857);
+    dirty = true;
+  }
+
+  function rebuild() {
+    model = new SpheromakField({handedness:Number(q('handedness').value)});
+    curves = [];
+    const count = Number(q('density').value);
+    families.forEach((family, group) => {
+      for (let j=0;j<count;j++) {
+        const azimuth = j*2*Math.PI/count + group*.31;
+        const seed = model.seed(family.fraction, azimuth);
+        const trace = model.trace(seed,{step:.008,steps:1600});
+        curves.push({points:trace.points,group,phase:(j/count+group*.17)%1});
+      }
+    });
+    q('eigenvalue').textContent = 'αR = ' + (Number(q('handedness').value)>0?'+':'−') + '4.493';
+    canvas.setAttribute('aria-label','Rotatable three-dimensional spherical magnetic field with '+curves.length+' winding field lines on three nested toroidal flux surfaces. Drag to rotate, or use the View selector.');
+    q('announce').textContent = curves.length + ' field lines, ' + (Number(q('handedness').value)>0?'right':'left') + '-handed field.';
+    dirty = true;
+  }
+
+  function buildBoundary() {
+    grid = [];
+    const points = 72;
+    for (let meridian=0;meridian<8;meridian++) {
+      const phi=meridian*Math.PI/4;
+      const curve=[];
+      for (let j=0;j<=points;j++) {
+        const theta=j*Math.PI/points;
+        curve.push([Math.sin(theta)*Math.cos(phi),Math.sin(theta)*Math.sin(phi),Math.cos(theta)]);
+      }
+      grid.push(curve);
+    }
+    for (const z of [-.75,-.4,0,.4,.75]) {
+      const radius=Math.sqrt(1-z*z), curve=[];
+      for (let j=0;j<=points;j++) {
+        const angle=j*2*Math.PI/points;
+        curve.push([radius*Math.cos(angle),radius*Math.sin(angle),z]);
+      }
+      grid.push(curve);
+    }
+    sliceRing=[];
+    for(let j=0;j<=96;j++) {
+      const theta=j*2*Math.PI/96;
+      sliceRing.push([0,Math.cos(theta),Math.sin(theta)]);
+    }
+  }
+
+  function updateBasis() {
+    const cy=Math.cos(yaw), sy=Math.sin(yaw), ce=Math.cos(elevation), se=Math.sin(elevation);
+    basis={right:[-sy,cy,0],up:[-se*cy,-se*sy,ce],depth:[ce*cy,ce*sy,se]};
+  }
+
+  function project(x,y,z) {
+    return [width*.5+scale*(x*basis.right[0]+y*basis.right[1]),
+      height*.48-scale*(x*basis.up[0]+y*basis.up[1]+z*basis.up[2]),
+      x*basis.depth[0]+y*basis.depth[1]+z*basis.depth[2]];
+  }
+
+  function clipped(a,b,cut) {
+    if (!cut) return [a,b];
+    if (a[0]>0 && b[0]>0) return null;
+    if (a[0]<=0 && b[0]<=0) return [a,b];
+    const t=a[0]/(a[0]-b[0]);
+    const p=[0,a[1]+t*(b[1]-a[1]),a[2]+t*(b[2]-a[2])];
+    return a[0]>0?[p,b]:[a,p];
+  }
+
+  function boundary(near,cut) {
+    ctx.strokeStyle=colors.foreground;
+    ctx.lineWidth=.8;
+    ctx.globalAlpha=near?.20:.09;
+    ctx.beginPath();
+    for(const curve of grid) {
+      for(let j=1;j<curve.length;j++) {
+        const pair=clipped(curve[j-1],curve[j],cut);
+        if(!pair)continue;
+        const a=project(...pair[0]), b=project(...pair[1]);
+        if(((a[2]+b[2])>=0)!==near)continue;
+        ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);
+      }
+    }
+    ctx.stroke();
+    ctx.globalAlpha=1;
+  }
+
+  function drawSlice() {
+    ctx.beginPath();
+    sliceRing.forEach((point,j)=>{
+      const p=project(...point);
+      if(!j)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);
+    });
+    ctx.closePath();
+    ctx.fillStyle=colors.foreground;
+    ctx.globalAlpha=.035;
+    ctx.fill();
+    ctx.globalAlpha=.32;
+    ctx.strokeStyle=colors.foreground;
+    ctx.lineWidth=1;
+    ctx.stroke();
+    ctx.globalAlpha=1;
+  }
+
+  function drawAxes() {
+    const anchor=[width-46,height-38];
+    const directions=[[1,0,0,'x'],[0,1,0,'y'],[0,0,1,'z']];
+    ctx.font='400 '+fontSize+'px '+font;
+    ctx.fillStyle=colors.foreground;
+    ctx.strokeStyle=colors.foreground;
+    ctx.lineWidth=1;
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    for(const axis of directions) {
+      const dx=axis[0]*basis.right[0]+axis[1]*basis.right[1];
+      const dy=-(axis[0]*basis.up[0]+axis[1]*basis.up[1]+axis[2]*basis.up[2]);
+      ctx.globalAlpha=.65;
+      ctx.beginPath();ctx.moveTo(...anchor);ctx.lineTo(anchor[0]+dx*22,anchor[1]+dy*22);ctx.stroke();
+      ctx.globalAlpha=1;
+      ctx.fillText(axis[3],anchor[0]+dx*32,anchor[1]+dy*32);
+    }
+  }
+
+  function draw() {
+    if(!width||!height)return;
+    dirty=false;
+    updateBasis();
+    ctx.clearRect(0,0,width,height);
+    const cut=q('cutaway').checked, shell=q('shell').checked;
+    if(shell) {
+      if(!cut) {
+        ctx.beginPath();ctx.arc(width*.5,height*.48,scale,0,2*Math.PI);
+        ctx.fillStyle=colors.foreground;ctx.globalAlpha=.018;ctx.fill();ctx.globalAlpha=1;
+      }
+      boundary(false,cut);
+    }
+    if(cut)drawSlice();
+
+    const buckets=Array.from({length:depthBins},()=>[[],[],[]]);
+    const markers=[];
+    for(const curve of curves) {
+      if(!q(families[curve.group].id).checked)continue;
+      const points=curve.points, count=points.length/3;
+      for(let j=1;j<count;j++) {
+        const k=j*3;
+        const pair=clipped([points[k-3],points[k-2],points[k-1]],[points[k],points[k+1],points[k+2]],cut);
+        if(!pair)continue;
+        const a=project(...pair[0]),b=project(...pair[1]);
+        const bin=Math.max(0,Math.min(depthBins-1,Math.floor(((a[2]+b[2])*.25+.5)*depthBins)));
+        buckets[bin][curve.group].push(a[0],a[1],b[0],b[1]);
+      }
+      for(let m=0;m<3;m++) {
+        const fraction=(tracerPhase+curve.phase+m/3)%1;
+        const j=fraction*(count-1), low=Math.floor(j), mix=j-low, high=Math.min(low+1,count-1);
+        const pos=[0,1,2].map(axis=>points[low*3+axis]*(1-mix)+points[high*3+axis]*mix);
+        if(cut&&pos[0]>0)continue;
+        const screen=project(...pos);
+        const fade=Math.min(1,fraction*24,(1-fraction)*24);
+        markers.push({screen,group:curve.group,fade});
+      }
+    }
+    for(let depth=0;depth<depthBins;depth++) {
+      const near=depth/(depthBins-1);
+      ctx.globalAlpha=.28+.65*near;
+      ctx.lineWidth=.85+.65*near;
+      for(let group=0;group<3;group++) {
+        const lines=buckets[depth][group];
+        if(!lines.length)continue;
+        ctx.strokeStyle=colors.series[group];
+        ctx.beginPath();
+        for(let k=0;k<lines.length;k+=4){ctx.moveTo(lines[k],lines[k+1]);ctx.lineTo(lines[k+2],lines[k+3]);}
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha=1;
+    if(shell){
+      boundary(true,cut);
+      if(!cut){
+        ctx.strokeStyle=colors.foreground;ctx.globalAlpha=.25;ctx.lineWidth=1;
+        ctx.beginPath();ctx.arc(width*.5,height*.48,scale,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+      }
+    }
+    markers.sort((a,b)=>a.screen[2]-b.screen[2]);
+    for(const marker of markers) {
+      const p=marker.screen, size=2.0+(p[2]+1)*.7;
+      ctx.globalAlpha=marker.fade*(.6+.2*(p[2]+1));
+      ctx.fillStyle=colors.background;
+      ctx.beginPath();ctx.arc(p[0],p[1],size+1,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=colors.series[marker.group];
+      ctx.beginPath();ctx.arc(p[0],p[1],size,0,Math.PI*2);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    drawAxes();
+  }
+
+  function resize() {
+    const box=canvas.getBoundingClientRect(), dpr=Math.min(window.devicePixelRatio||1,2);
+    width=box.width;height=box.height;scale=Math.min(width,height)*.405;
+    canvas.width=Math.max(1,Math.round(width*dpr));canvas.height=Math.max(1,Math.round(height*dpr));
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    dirty=true;draw();
+  }
+
+  function setAnimation(value) {
+    animate=value;
+    q('play').textContent=animate?'Pause tracers':'Play tracers';
+    q('status').textContent=animate?'Direction markers moving':'Direction markers paused';
+    previousStamp=0;
+  }
+
+  function setView() {
+    switch(q('view').value){
+      case 'oblique':yaw=-.65;elevation=.42;break;
+      case 'side':yaw=-Math.PI/2;elevation=0;break;
+      case 'top':yaw=-Math.PI/2;elevation=Math.PI/2;break;
+      default:return;
+    }
+    q('announce').textContent=q('view').selectedOptions[0].textContent+' view.';
+    dirty=true;draw();
+  }
+
+  q('play').addEventListener('click',()=>setAnimation(!animate));
+  q('view').addEventListener('change',setView);
+  [q('handedness'),q('density')].forEach(input=>input.addEventListener('change',()=>{rebuild();draw();}));
+  ['outer','middle','inner','shell','cutaway'].forEach(id=>q(id).addEventListener('change',()=>{
+    dirty=true;draw();
+    if(id==='cutaway')q('announce').textContent=q('cutaway').checked?'Cutaway enabled: the x-positive half is hidden.':'Full sphere restored.';
+  }));
+  canvas.addEventListener('pointerdown',event=>{
+    if(event.button!==0)return;
+    pointer={id:event.pointerId,x:event.clientX,y:event.clientY};
+    if(canvas.setPointerCapture)canvas.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  canvas.addEventListener('pointermove',event=>{
+    if(!pointer||event.pointerId!==pointer.id)return;
+    yaw-=(event.clientX-pointer.x)*.009;
+    elevation=Math.max(-1.55,Math.min(1.55,elevation+(event.clientY-pointer.y)*.009));
+    pointer.x=event.clientX;pointer.y=event.clientY;
+    q('view').value='custom';dirty=true;
+  });
+  function releasePointer(event){if(pointer&&event.pointerId===pointer.id)pointer=null;}
+  canvas.addEventListener('pointerup',releasePointer);
+  canvas.addEventListener('pointercancel',releasePointer);
+  canvas.addEventListener('lostpointercapture',()=>{pointer=null;});
+
+  function frame(stamp){
+    if(!root.isConnected)return;
+    if(animate&&visible&&!document.hidden){
+      if(previousStamp)tracerPhase=(tracerPhase+Math.min((stamp-previousStamp)/1000,.08)*.075)%1;
+      dirty=true;
+    }
+    previousStamp=stamp;
+    if(dirty&&(stamp-lastDraw>30||pointer)){draw();lastDraw=stamp;}
+    requestAnimationFrame(frame);
+  }
+
+  new ResizeObserver(resize).observe(canvas);
+  if(typeof IntersectionObserver!=='undefined')new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;previousStamp=0;}).observe(root);
+  new MutationObserver(readTheme).observe(document.documentElement,{attributes:true,attributeFilter:['class','style','data-theme']});
+  if(document.body)new MutationObserver(readTheme).observe(document.body,{attributes:true,attributeFilter:['class','style','data-theme']});
+  reduceMotion.addEventListener('change',event=>{if(event.matches)setAnimation(false);});
+  document.addEventListener('visibilitychange',()=>{previousStamp=0;});
+  buildBoundary();readTheme();rebuild();setAnimation(animate);resize();requestAnimationFrame(frame);
+})();
+</script><p>Static force-free interior field: ∇×B = αB, ∇·B = 0, B·n = 0 at the spherical boundary. The boundary is imposed; this is not a model of atmospheric formation or proof of confinement.</p><p><a href="/tools/">Game Tools</a></p></main></html>

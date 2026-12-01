@@ -87,6 +87,10 @@ out" the gas giants in the end)*
 
 *Build circuits, explore signals, and watch voltage and current change in your browser.*
 
+#### <span style="color: #ffe34d; font-size: 1.9em; line-height: 0.8; vertical-align: -0.08em;" aria-hidden="true">ϟ</span> [Ball Lightning & Electromagnetic Fields]({{ '/tools/ball-lightning/' | relative_url }})
+
+*Explore interactive Hopfion and Chandrasekhar–Kendall magnetic field visualizations.*
+
 #  <font color="lightblue">Lore</font>
 
 #### <font color="teal" size=12>𓍰</font> [Marain Dictionary](/marain/)
