@@ -71,13 +71,13 @@ def main():
         'sha': run['head_sha'], 'run_id': run['id'], 'digest': artifact.get('digest')}.items()):
         raise ValueError('Live receipt disagrees with verified artifact')
     receipt = unpack(data, artifact, run, '_site/rfl', dry_run, preserved_tag=tag)
-    print(f"Verified RFL {receipt['sha']}; artifact {receipt['artifact_id']}; Interiors excluded.")
+    print(f"Verified RFL {receipt['sha']}; artifact {receipt['artifact_id']}; Gameplay Interior allowlist verified.")
     summary = os.environ.get('GITHUB_STEP_SUMMARY')
     if summary:
         with open(summary, 'a') as out:
             storage = f"Private Release: `{tag}`." if tag else f"Actions artifact expires: `{receipt['expires_at']}`."
             out.write(f"RFL commit: `{receipt['sha']}`. Artifact: `{receipt['artifact_id']}`. "
-                      f"{storage} Interiors excluded.\n")
+                      f"{storage} Gameplay Interior allowlist verified.\n")
 
 if __name__ == '__main__':
     main()

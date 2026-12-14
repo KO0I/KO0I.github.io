@@ -21,6 +21,14 @@ EXTENSIONS = {
     '.xpm', '.rnb', '.txt', '.mp3', '.mp4'
 }
 
+def gameplay_interior_path(name):
+    return (name in {'plate-interior.js', 'plate-interior.css', 'interiors-runtime.mjs',
+                     'plate-interiors/layout.json', 'plate-interiors/systems-layout.json',
+                     'plate-interiors/garden-canyon-controls.mjs',
+                     'plate-interiors/vendor/dither3d/fractal.mjs',
+                     'plate-interiors/vendor/dither3d/data.mjs'} or
+            re.fullmatch(r'plate-interiors/assets/(?:afterlight|character-detail)/[A-Za-z0-9_-]+\.json', name) is not None)
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None
@@ -94,7 +102,8 @@ def inspect_bundle(data, artifact, run, dry_run):
             parts = PurePosixPath(name).parts
             if (not parts or name.startswith('/') or '\\' in name or
                 any(not p or p.startswith('.') for p in name.rstrip('/').split('/')) or
-                not re.fullmatch(r'[A-Za-z0-9_./-]+', name) or 'interior' in name.lower() or
+                not re.fullmatch(r'[A-Za-z0-9_./-]+', name) or
+                ('interior' in name.lower() and not gameplay_interior_path(name) and not (entry.is_dir() and name in {'plate-interiors/', 'plate-interiors/assets/', 'plate-interiors/assets/afterlight/', 'plate-interiors/assets/character-detail/', 'plate-interiors/vendor/', 'plate-interiors/vendor/dither3d/'})) or
                 (not entry.is_dir() and PurePosixPath(name).suffix not in EXTENSIONS)):
                 raise ValueError('Forbidden archive path')
             kind = stat.S_IFMT(entry.external_attr >> 16)
@@ -109,12 +118,22 @@ def inspect_bundle(data, artifact, run, dry_run):
             raise ValueError('Missing/oversize manifest')
         manifest = json.loads(archive.read('version.json'))
         if (manifest.get('schema') != 1 or manifest.get('sha') != sha or
-            manifest.get('run_id') != str(run['id']) or manifest.get('interiors') is not False or
+            manifest.get('run_id') != str(run['id']) or type(manifest.get('interiors')) is not bool or
             manifest.get('publish') is not (artifact['name'] == 'rfl-release')):
             raise ValueError('Manifest provenance mismatch')
         files = manifest['files']
         if names != set(files) | {'version.json'} or 'index.html' not in files:
             raise ValueError('Manifest does not exactly match payload')
+        interior_files = {name for name in files if 'interior' in name.lower()}
+        if manifest['interiors']:
+            required = {'plate-interior.js', 'plate-interior.css', 'interiors-runtime.mjs',
+                        'plate-interiors/layout.json', 'plate-interiors/systems-layout.json',
+                        'plate-interiors/assets/character-detail/catalog.json',
+                        'plate-interiors/assets/afterlight/clips.json'}
+            if not required <= interior_files:
+                raise ValueError('Gameplay interior runtime or assets missing')
+        elif interior_files:
+            raise ValueError('Interior payload disagrees with manifest')
         verified = {}
         for name, expected in files.items():
             content = archive.read(name)
@@ -125,7 +144,7 @@ def inspect_bundle(data, artifact, run, dry_run):
                 raise ValueError('Source-map content rejected')
             verified[name] = content
         if b'shipInterior' in verified['index.html'] or b'"interior.js"' in verified.get('game-menu.js', b''):
-            raise ValueError('Interiors was not excluded')
+            raise ValueError('Legacy Interior menu shortcut was not excluded')
         return manifest, verified
 
 BUNDLE_NAME = 'browser.zip'

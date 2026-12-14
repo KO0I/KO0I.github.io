@@ -11,9 +11,9 @@ import browser_bundle as bundle
 SHA = 'a' * 40
 
 
-def fixture():
-    files = {'index.html': b'<html>Flight only</html>', 'app.js': b'const a=1;'}
-    manifest = {'schema': 1, 'sha': SHA, 'run_id': '123', 'publish': True, 'interiors': False,
+def fixture(interiors=False, payload=None):
+    files = payload if payload is not None else {'index.html': b'<html>Flight only</html>', 'app.js': b'const a=1;'}
+    manifest = {'schema': 1, 'sha': SHA, 'run_id': '123', 'publish': True, 'interiors': interiors,
                 'site_handoff': True,
                 'files': {n: {'sha256': hashlib.sha256(b).hexdigest(), 'size': len(b)} for n, b in files.items()}}
     buffer = io.BytesIO()
@@ -44,6 +44,29 @@ def asset(index, name, body):
 
 
 class PreservedBundleTests(unittest.TestCase):
+    def test_gameplay_interiors_are_preserved_without_editor_sources(self):
+        files = {'index.html': b'<html>Game</html>'}
+        for name in ['plate-interior.js', 'plate-interior.css', 'interiors-runtime.mjs',
+                     'plate-interiors/layout.json', 'plate-interiors/systems-layout.json',
+                     'plate-interiors/assets/character-detail/catalog.json',
+                     'plate-interiors/assets/afterlight/clips.json']:
+            files[name] = b'{}'
+        def inspect(payload, enabled=True):
+            _, bodies, artifact, run = fixture(enabled, payload)
+            return bundle.inspect_bundle(bodies['browser.zip'], artifact, run, False)
+        manifest, verified = inspect(files)
+        self.assertTrue(manifest['interiors'])
+        self.assertEqual(verified, files)
+        with self.assertRaisesRegex(ValueError, 'disagrees'):
+            inspect(files, False)
+        for missing in files.keys() - {'index.html'}:
+            with self.subTest(missing=missing), self.assertRaisesRegex(ValueError, 'missing'):
+                inspect({k: v for k, v in files.items() if k != missing})
+        for forbidden in ['plate-interiors/editor.js', 'plate-interiors/assets/editor/settings.json',
+                          'plate-interiors/assets/character-detail/private.js']:
+            with self.subTest(forbidden=forbidden), self.assertRaisesRegex(ValueError, 'Forbidden archive path'):
+                inspect({**files, forbidden: b'private editor'})
+
     def test_github_download_endpoints_use_their_required_media_types(self):
         with patch.object(bundle, 'fetch', return_value=b'ZIP') as fetch:
             bundle.download('456', 'token')
