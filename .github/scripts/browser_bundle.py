@@ -22,7 +22,7 @@ EXTENSIONS = {
 }
 
 def gameplay_interior_path(name):
-    return (name in {'plate-interior.js', 'plate-interior.css', 'interiors-runtime.mjs',
+    return (name in {'interior-camera.js', 'plate-interior.js', 'plate-interior.css', 'interiors-runtime.mjs',
                      'plate-interiors/layout.json', 'plate-interiors/systems-layout.json',
                      'plate-interiors/garden-canyon-controls.mjs',
                      'plate-interiors/vendor/dither3d/fractal.mjs',

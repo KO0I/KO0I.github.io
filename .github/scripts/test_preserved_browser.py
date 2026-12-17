@@ -62,7 +62,10 @@ class PreservedBundleTests(unittest.TestCase):
         for missing in files.keys() - {'index.html'}:
             with self.subTest(missing=missing), self.assertRaisesRegex(ValueError, 'missing'):
                 inspect({k: v for k, v in files.items() if k != missing})
-        for forbidden in ['plate-interiors/editor.js', 'plate-interiors/assets/editor/settings.json',
+        with_camera = {**files, 'interior-camera.js': b'export function createInteriorCamera() {}'}
+        self.assertEqual(inspect(with_camera)[1], with_camera)
+        for forbidden in ['interior-camera-editor.js', 'editor/interior-camera.js',
+                          'plate-interiors/editor.js', 'plate-interiors/assets/editor/settings.json',
                           'plate-interiors/assets/character-detail/private.js']:
             with self.subTest(forbidden=forbidden), self.assertRaisesRegex(ValueError, 'Forbidden archive path'):
                 inspect({**files, forbidden: b'private editor'})
