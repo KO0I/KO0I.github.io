@@ -1,0 +1,19 @@
+<select id="releaseLabel" aria-label="Game version" accesskey="v" autocomplete="off"
+        style="width:auto;max-width:100%;min-height:40px;padding:6px 8px;font-size:14px">
+  <option value="/rfl/"$stable_selected>Stable · $stable</option>
+  <option value="/rfl/nightly/"$nightly_selected>Nightly · $nightly</option>
+</select>
+<script>
+(() => {
+  const versions = document.getElementById('releaseLabel');
+  // Let the native picker handle keys before the game's title-screen shortcuts.
+  window.addEventListener('keydown', event => {
+    if (event.target === versions && event.key !== 'Tab') event.stopImmediatePropagation();
+  }, true);
+  versions.addEventListener('change', () => {
+    const path = versions.value;
+    versions.value = versions.querySelector('[selected]').value;
+    location.assign(path + location.search + location.hash);
+  });
+})();
+</script>

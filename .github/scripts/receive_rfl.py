@@ -1,9 +1,12 @@
 """Receive verified browser bytes only. Never execute private repository code."""
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import shutil
+from string import Template
+import tempfile
 import time
 import urllib.error
 
@@ -12,8 +15,13 @@ from browser_bundle import (REPO, REPO_ID, WORKFLOW, API, LIMIT, fetch, api, dow
 
 LIVE_RECEIPT = 'https://chipchirp.digital/rfl/deployment.json'
 
-def unpack(data, artifact, run, output, dry_run, preserved_tag=None):
+def unpack(data, artifact, run, output, dry_run, preserved_tag=None, paired=False):
     manifest, verified = inspect_bundle(data, artifact, run, dry_run)
+    if paired:
+        if not preserved_tag or manifest.get('site_handoff') is not True:
+            raise ValueError('Pairs require preserved Pages releases')
+        if any(name.startswith('nightly/') for name in verified):
+            raise ValueError('Reserved nightly directory in browser bundle')
     sha = run['head_sha']
     output = Path(output)
     if output.exists():
@@ -52,6 +60,72 @@ def load_source(artifact_id, token, dry_run):
     validate_origin(artifact, run, dry_run)
     return artifact, run, download(artifact_id, token), None
 
+def stage(artifact_id, token, dry_run, output, live=None, paired=False):
+    if not re.fullmatch('[1-9][0-9]*', artifact_id):
+        raise ValueError('Artifact ID must be numeric')
+    artifact, run, data, tag = load_source(artifact_id, token, dry_run)
+    if live is not None and any(live.get(k) != value for k, value in {
+        'artifact_id': artifact['id'], 'sha': run['head_sha'], 'run_id': run['id'],
+        'digest': artifact.get('digest')}.items()):
+        raise ValueError('Live receipt disagrees with verified artifact')
+    return unpack(data, artifact, run, output, dry_run, preserved_tag=tag, paired=paired)
+
+
+def add_switchers(root, stable, nightly):
+    template = Template(Path(__file__).with_name('rfl-switcher.html').read_text())
+    paths = [root, root / 'nightly']
+    manifests = [json.loads((path / 'version.json').read_bytes()) for path in paths]
+    labels = [manifest.get('release_label', '') for manifest in manifests]
+    if not all(re.fullmatch('[A-Za-z0-9_-]+', label) for label in labels):
+        raise ValueError('Invalid browser release label')
+    for path, manifest, label, receipt in zip(paths, manifests, labels, [stable, nightly]):
+        marker = f'<small id="releaseLabel" class="small">{label}</small>'.encode()
+        index = path / 'index.html'
+        html = index.read_bytes()
+        if html.count(marker) != 1:
+            raise ValueError('Expected exactly one packaged release label')
+        picker = template.substitute(stable=labels[0], nightly=labels[1],
+                                     stable_selected=' selected' if path == root else '',
+                                     nightly_selected='' if path == root else ' selected')
+        html = html.replace(marker, picker.encode())
+        index.write_bytes(html)
+        # Preserve the verified source hash and describe the HTML actually served.
+        receipt['source_index'] = manifest['files']['index.html']
+        manifest['files']['index.html'] = {'size': len(html), 'sha256': hashlib.sha256(html).hexdigest()}
+        (path / 'version.json').write_text(json.dumps(manifest, indent=2) + '\n')
+    stable['nightly'] = nightly
+    for path, receipt in zip(paths, [stable, nightly]):
+        (path / 'deployment.json').write_text(json.dumps(receipt, indent=2) + '\n')
+
+
+def assemble(artifact_id, token, dry_run, rotate, output):
+    if artifact_id and not rotate:
+        return stage(artifact_id, token, dry_run, output)
+    live = json.loads(fetch(LIVE_RECEIPT + '?t=' + str(time.time_ns())))
+    previous = live.get('nightly', live)
+    # Replaying an existing handoff or validating a site push must never rotate.
+    if not artifact_id or artifact_id == str(previous['artifact_id']):
+        if 'nightly' not in live:
+            return stage(str(live['artifact_id']), token, dry_run, output, live)
+        default, current = live, previous
+        artifact_id = str(current['artifact_id'])
+    else:
+        default, current = previous, None
+    if not re.fullmatch('[1-9][0-9]*', artifact_id) or int(artifact_id) <= default['artifact_id']:
+        raise ValueError('Nightly must be newer than the default release')
+    # Both archives must pass production validation, even during a pair dry run.
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
+        root = Path(tmp) / 'rfl'
+        stable = stage(str(default['artifact_id']), token, False, root, default, paired=True)
+        nightly = stage(artifact_id, token, False, root / 'nightly', current, paired=True)
+        add_switchers(root, stable, nightly)
+        if output.exists():
+            shutil.rmtree(output)
+        root.rename(output)
+    return stable
+
+
 def main():
     dry_run = os.environ.get('RFL_DRY_RUN') == 'true'
     artifact_id = os.environ.get('RFL_ARTIFACT_ID', '')
@@ -60,24 +134,18 @@ def main():
     token = os.environ['RFL_ARTIFACTS_TOKEN']
     if not token:
         raise ValueError('Artifact reader token is not configured')
-    live = None
-    if not artifact_id:
-        live = json.loads(fetch(LIVE_RECEIPT + '?t=' + str(time.time_ns())))
-        artifact_id = str(live['artifact_id'])
-    if not re.fullmatch('[1-9][0-9]*', artifact_id):
-        raise ValueError('Artifact ID must be numeric')
-    artifact, run, data, tag = load_source(artifact_id, token, dry_run)
-    if live and any(live.get(k) != value for k, value in {
-        'sha': run['head_sha'], 'run_id': run['id'], 'digest': artifact.get('digest')}.items()):
-        raise ValueError('Live receipt disagrees with verified artifact')
-    receipt = unpack(data, artifact, run, '_site/rfl', dry_run, preserved_tag=tag)
-    print(f"Verified RFL {receipt['sha']}; artifact {receipt['artifact_id']}; Gameplay Interior allowlist verified.")
+    rotate = os.environ.get('RFL_ROTATE_NIGHTLY') == 'true'
+    receipt = assemble(artifact_id, token, dry_run, rotate, Path('_site/rfl'))
     summary = os.environ.get('GITHUB_STEP_SUMMARY')
-    if summary:
-        with open(summary, 'a') as out:
-            storage = f"Private Release: `{tag}`." if tag else f"Actions artifact expires: `{receipt['expires_at']}`."
-            out.write(f"RFL commit: `{receipt['sha']}`. Artifact: `{receipt['artifact_id']}`. "
-                      f"{storage} Gameplay Interior allowlist verified.\n")
+    for channel, item in [('Default', receipt), ('Nightly', receipt.get('nightly'))]:
+        if item:
+            storage = item.get('release_tag') or f"Actions artifact expires {item['expires_at']}"
+            message = f"RFL {channel} · `{item['sha']}` · artifact `{item['artifact_id']}` · `{storage}`"
+            print(message)
+            if summary:
+                with open(summary, 'a') as out:
+                    print(message, file=out)
+
 
 if __name__ == '__main__':
     main()

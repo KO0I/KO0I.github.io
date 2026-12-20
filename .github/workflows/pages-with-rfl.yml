@@ -13,6 +13,10 @@ on:
         description: Original artifact ID of a preserved private Release; dry runs may reuse the deployed version
         type: string
         default: ''
+      rotate_nightly:
+        description: Make the last Pages build the default and publish this artifact as Nightly
+        type: boolean
+        default: false
 permissions: {}
 concurrency:
   group: pages-with-rfl
@@ -51,6 +55,7 @@ jobs:
         env:
           RFL_ARTIFACTS_TOKEN: ${{ secrets.RFL_ARTIFACTS_TOKEN }}
           RFL_ARTIFACT_ID: ${{ inputs.rfl_artifact_id }}
+          RFL_ROTATE_NIGHTLY: ${{ inputs.rotate_nightly || false }}
           RFL_DRY_RUN: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run }}
         run: python3 .github/scripts/receive_rfl.py
       - name: Check assembled site

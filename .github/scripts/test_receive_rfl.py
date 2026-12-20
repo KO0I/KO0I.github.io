@@ -13,10 +13,11 @@ import browser_bundle as bundle
 
 SHA = 'a' * 40
 
-def fixture(name='rfl-release', files=None):
+def fixture(name='rfl-release', files=None, **metadata):
     files = files or {'index.html': b'<html>Flight only</html>', 'app.js': b'const a=1;'}
     manifest = {'schema': 1, 'sha': SHA, 'run_id': '123', 'interiors': False,
                 'publish': name == 'rfl-release', 'files': {n: {'sha256': hashlib.sha256(b).hexdigest(), 'size': len(b)} for n, b in files.items()}}
+    manifest.update(metadata)
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, 'w') as archive:
         for n, b in files.items(): archive.writestr(n, b)
