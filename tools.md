@@ -26,6 +26,77 @@ image: '/images/surf.png'
     -webkit-text-fill-color: transparent;
   }
 }
+@font-face {
+  font-family: 'Sand-Marain';
+  src: url("{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}") format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Sand specimen labels';
+  src: url("{{ '/assets/fonts/sand-marain/Sand-Regular.woff2' | relative_url }}") format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.sand-marain-showcase {
+  margin: 24px 0 32px;
+  padding: clamp(12px, 3vw, 24px);
+  border: 1px solid #393642;
+  border-radius: 12px;
+  background: #191822;
+  scroll-margin-top: 24px;
+}
+.sand-marain-showcase h4 { margin: 0 0 8px; color: #eee; }
+.sand-marain-showcase__sample,
+.sand-marain-showcase__glyph {
+  font-family: 'Sand-Marain', monospace;
+  font-weight: 400;
+  color: #edf5f5;
+}
+.sand-marain-showcase__sample {
+  font-size: clamp(1.5rem, 3.7vw, 2.2rem);
+  line-height: 1.4;
+  margin: 12px 0 20px;
+}
+.sand-marain-showcase__alphabet {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 6px;
+}
+.sand-marain-showcase__pair {
+  display: grid;
+  justify-items: center;
+  padding: 6px 0;
+  background: #242330;
+  border-radius: 5px;
+  text-align: center;
+}
+.sand-marain-showcase__label {
+  font-family: 'Sand specimen labels', monospace;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  color: #b5c5cb;
+}
+.sand-marain-showcase__glyph {
+  font-size: 1.8rem;
+  line-height: 1.25;
+  margin-bottom: 4px;
+}
+.sand-marain-showcase__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 18px 0 0;
+  font-size: 0.9rem;
+}
+@media (max-width: 740px) {
+  .sand-marain-showcase__alphabet { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}
+@media (max-width: 440px) {
+  .sand-marain-showcase__alphabet { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
 </style>
 
 # <span class="marain">lasoeter skatsa</span>
@@ -96,6 +167,30 @@ out" the gas giants in the end)*
 #### <font color="teal" size=12>𓍰</font> [Marain Dictionary](/marain/)
 
 *(Mirror and extension of [The original Marain dictionary](https://marain-tools.netlify.app/))*
+
+<section id="sand-marain" class="sand-marain-showcase" aria-labelledby="sand-marain-heading">
+  <h4 id="sand-marain-heading">Sand-Marain v0.2</h4>
+  <p>An original, loop-free Marain typeface with geometric arcs and heavier capitals.</p>
+  <p class="sand-marain-showcase__sample">laysoeter skatsa</p>
+  <div class="sand-marain-showcase__alphabet" role="group" aria-label="Sand-Marain lowercase and uppercase alphabet">
+    {% assign sand_marain_letters = 'a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z' | split: ',' %}
+    {% for letter in sand_marain_letters %}
+      <div class="sand-marain-showcase__pair">
+        <span class="sand-marain-showcase__label">{{ letter }}</span>
+        <span class="sand-marain-showcase__glyph" aria-hidden="true">{{ letter }}</span>
+        <span class="sand-marain-showcase__label">{{ letter | upcase }}</span>
+        <span class="sand-marain-showcase__glyph" aria-hidden="true">{{ letter | upcase }}</span>
+      </div>
+    {% endfor %}
+  </div>
+  <p class="sand-marain-showcase__links">
+    <a href="{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.ttf' | relative_url }}" download>TTF</a>
+    <a href="{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}" download>WOFF2</a>
+    <a href="https://github.com/KO0I/sand-font/tree/469e4ccdb3a8edfe51846d0e7005b214d747ae09">Font source</a>
+    <a href="{{ '/assets/fonts/sand-marain/LICENSE.txt' | relative_url }}">GPL-3.0 license</a>
+    <a href="{{ '/assets/fonts/sand-marain/FONT-EXCEPTION.md' | relative_url }}">Font embedding permission</a>
+  </p>
+</section>
 
 #### <font color="green" size=14>𓆱</font> [Culture Ulterior Timeline](/culture-history/)
 
