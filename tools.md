@@ -251,7 +251,7 @@ out" the gas giants in the end)*
   <p class="sand-marain-showcase__links">
     <a href="{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.ttf' | relative_url }}?v=0.5" download>TTF</a>
     <a href="{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}?v=0.5" download>WOFF2</a>
-    <a href="https://github.com/KO0I/sand-font/tree/4c60e0a871bdc720db1787cc9cd4f3420a4af6d3">Font source</a>
+    <a href="https://github.com/KO0I/sand-font/tree/fe269825c8e327688f8960756ad0c327df30c070">Font source</a>
     <a href="{{ '/assets/fonts/sand-marain/LICENSE.txt' | relative_url }}">GPL-3.0 license</a>
     <a href="{{ '/assets/fonts/sand-marain/FONT-EXCEPTION.md' | relative_url }}">Font embedding permission</a>
   </p>

@@ -43,14 +43,17 @@
     min-height: 500px;
   }
 
-  @media only screen and (max-width: $mobile) {
-    min-height: 400px;
+  @media only screen and (max-width: 680px) {
+    min-height: 600px;
   }
 }
 
 .hero__content {
   position: absolute;
   top: 50%;
+  @media only screen and (max-width: 680px) {
+    top: calc(50% + 40px);
+  }
   left: 50%;
   transform: translate(-50%,-50%);
   z-index: 1;
