@@ -174,6 +174,7 @@ def verify_published_page(page, entry):
     content = html.unescape(page.content())
     sources = [bsky_sync.web_url(uri) for uri in entry["uris"]]
     if (page.get_by_text(entry["title"], exact=True).count() and
+            page.get_by_text("PUBLISHED", exact=True).count() and
             all(url in content for url in sources + entry.get("media_urls", []))):
         return page.url
     return None
