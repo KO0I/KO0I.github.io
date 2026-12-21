@@ -28,7 +28,7 @@ image: '/images/surf.png'
 }
 @font-face {
   font-family: 'Sand-Marain specimen';
-  src: url("{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}") format('woff2');
+  src: url("{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}?v=0.6") format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -67,7 +67,7 @@ image: '/images/surf.png'
   gap: 6px;
 }
 .sand-marain-showcase__alphabet { grid-template-columns: repeat(13, minmax(0, 1fr)); }
-.sand-marain-showcase__numerals { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+.sand-marain-showcase__numerals { grid-template-columns: repeat(9, minmax(0, 1fr)); }
 .sand-marain-showcase__tallies { grid-template-columns: repeat(9, minmax(0, 1fr)); }
 .sand-marain-showcase__pair,
 .sand-marain-showcase__number {
@@ -96,7 +96,7 @@ image: '/images/surf.png'
 .sand-marain-showcase__number .sand-marain-showcase__glyph {
   font-size: clamp(2rem, 4.5vw, 2.6rem);
 }
-.sand-marain-showcase__handwriting .sand-marain-showcase__glyph {
+.sand-marain-showcase__grid-alternate .sand-marain-showcase__glyph {
   font-feature-settings: 'ss02' 1;
 }
 .sand-marain-showcase__input {
@@ -124,7 +124,7 @@ image: '/images/surf.png'
 }
 @media (max-width: 740px) {
   .sand-marain-showcase__alphabet { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  .sand-marain-showcase__numerals { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .sand-marain-showcase__numerals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sand-marain-showcase__tallies { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 440px) {
@@ -202,8 +202,8 @@ out" the gas giants in the end)*
 *(Mirror and extension of [The original Marain dictionary](https://marain-tools.netlify.app/))*
 
 <section id="sand-marain" class="sand-marain-showcase" aria-labelledby="sand-marain-heading">
-  <h4 id="sand-marain-heading">Sand-Marain v0.5</h4>
-  <p>Geometric Marain letterforms, heavier capitals and hollow-circle numerals.</p>
+  <h4 id="sand-marain-heading">Sand-Marain v0.6</h4>
+  <p>Geometric Marain letterforms, heavier capitals and base-nine numerals.</p>
   <p class="sand-marain-showcase__sample">laysoeter skatsa</p>
   <div class="sand-marain-showcase__alphabet" role="group" aria-label="Sand-Marain lowercase and uppercase alphabet">
     {% assign sand_marain_letters = 'a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z' | split: ',' %}
@@ -216,9 +216,10 @@ out" the gas giants in the end)*
       </div>
     {% endfor %}
   </div>
-  <h5 class="sand-marain-showcase__numerals-heading">Numerals</h5>
-  <div class="sand-marain-showcase__numerals" role="group" aria-label="Sand-Marain numerals zero to nine">
-    {% assign sand_marain_digits = '0,1,2,3,4,5,6,7,8,9' | split: ',' %}
+  <h5 class="sand-marain-showcase__numerals-heading">Counting in base nine</h5>
+  <p>Each ellipse counts three. Seven and eight add rings between two ellipses. After eight the units roll over to the large zero ring. Type <code>10</code> for nine. The <code>9</code> key also draws zero.</p>
+  <div class="sand-marain-showcase__numerals" role="group" aria-label="Sand-Marain numerals one through eight and zero">
+    {% assign sand_marain_digits = '1,2,3,4,5,6,7,8,0' | split: ',' %}
     {% for digit in sand_marain_digits %}
       <div class="sand-marain-showcase__number">
         <span class="sand-marain-showcase__label">{{ digit }}</span>
@@ -226,9 +227,9 @@ out" the gas giants in the end)*
       </div>
     {% endfor %}
   </div>
-  <h5 class="sand-marain-showcase__numerals-heading">Handwritten numerals</h5>
-  <p>Each horizontal ellipse represents three circles (OpenType stylistic set 2).</p>
-  <div class="sand-marain-showcase__numerals sand-marain-showcase__handwriting" role="group" aria-label="Sand-Marain handwritten numerals zero to nine">
+  <h5 class="sand-marain-showcase__numerals-heading">Circle grid</h5>
+  <p>OpenType stylistic set 2 draws each unit as a separate small ring.</p>
+  <div class="sand-marain-showcase__numerals sand-marain-showcase__grid-alternate" role="group" aria-label="Sand-Marain circle grid one through eight and zero">
     {% for digit in sand_marain_digits %}
       <div class="sand-marain-showcase__number">
         <span class="sand-marain-showcase__label">{{ digit }}</span>
@@ -249,9 +250,9 @@ out" the gas giants in the end)*
   </div>
   <input type="text" class="sand-marain-showcase__input" aria-label="Try Sand-Marain" aria-describedby="marain-tally-keys" placeholder="Try the keys here" autocomplete="off" autocapitalize="off" spellcheck="false">
   <p class="sand-marain-showcase__links">
-    <a href="{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.ttf' | relative_url }}?v=0.5" download>TTF</a>
-    <a href="{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}" download>WOFF2</a>
-    <a href="https://github.com/KO0I/sand-font/tree/fe269825c8e327688f8960756ad0c327df30c070">Font source</a>
+    <a href="{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.ttf' | relative_url }}?v=0.6" download>TTF</a>
+    <a href="{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}?v=0.6" download>WOFF2</a>
+    <a href="https://github.com/KO0I/sand-font/tree/abe86c87bf337286ffdf7ff7db85859294346fb7">Font source</a>
     <a href="{{ '/assets/fonts/sand-marain/LICENSE.txt' | relative_url }}">GPL-3.0 license</a>
     <a href="{{ '/assets/fonts/sand-marain/FONT-EXCEPTION.md' | relative_url }}">Font embedding permission</a>
   </p>
