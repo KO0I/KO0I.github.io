@@ -28,7 +28,7 @@ image: '/images/surf.png'
 }
 @font-face {
   font-family: 'Sand-Marain';
-  src: url("{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}?v=0.4") format('woff2');
+  src: url("{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}?v=0.5") format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -50,6 +50,7 @@ image: '/images/surf.png'
 }
 .sand-marain-showcase h4 { margin: 0 0 8px; color: #eee; }
 .sand-marain-showcase__sample,
+.sand-marain-showcase__input,
 .sand-marain-showcase__glyph {
   font-family: 'Sand-Marain', monospace;
   font-weight: 400;
@@ -67,6 +68,7 @@ image: '/images/surf.png'
 }
 .sand-marain-showcase__alphabet { grid-template-columns: repeat(13, minmax(0, 1fr)); }
 .sand-marain-showcase__numerals { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+.sand-marain-showcase__tallies { grid-template-columns: repeat(9, minmax(0, 1fr)); }
 .sand-marain-showcase__pair,
 .sand-marain-showcase__number {
   display: grid;
@@ -97,6 +99,22 @@ image: '/images/surf.png'
 .sand-marain-showcase__handwriting .sand-marain-showcase__glyph {
   font-feature-settings: 'ss02' 1;
 }
+.sand-marain-showcase__input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 10px;
+  padding: 6px 10px;
+  border: 1px solid #797789;
+  border-radius: 5px;
+  background: #111019;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.3;
+}
+.sand-marain-showcase__input::placeholder {
+  font: 1rem 'Sand specimen labels', monospace;
+  color: #b5c5cb;
+}
 .sand-marain-showcase__links {
   display: flex;
   flex-wrap: wrap;
@@ -107,6 +125,7 @@ image: '/images/surf.png'
 @media (max-width: 740px) {
   .sand-marain-showcase__alphabet { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .sand-marain-showcase__numerals { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .sand-marain-showcase__tallies { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 440px) {
   .sand-marain-showcase__alphabet { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -183,7 +202,7 @@ out" the gas giants in the end)*
 *(Mirror and extension of [The original Marain dictionary](https://marain-tools.netlify.app/))*
 
 <section id="sand-marain" class="sand-marain-showcase" aria-labelledby="sand-marain-heading">
-  <h4 id="sand-marain-heading">Sand-Marain v0.4</h4>
+  <h4 id="sand-marain-heading">Sand-Marain v0.5</h4>
   <p>Geometric Marain letterforms, heavier capitals and hollow-circle numerals.</p>
   <p class="sand-marain-showcase__sample">laysoeter skatsa</p>
   <div class="sand-marain-showcase__alphabet" role="group" aria-label="Sand-Marain lowercase and uppercase alphabet">
@@ -217,10 +236,22 @@ out" the gas giants in the end)*
       </div>
     {% endfor %}
   </div>
+  <h5 class="sand-marain-showcase__numerals-heading" id="marain-tallies">Continuous tallies</h5>
+  <p id="marain-tally-keys">On a US keyboard, hold Shift and press 1 through 9. On other layouts, type or paste <code>!@#$%^&amp;*(</code>.</p>
+  <div class="sand-marain-showcase__numerals sand-marain-showcase__tallies" role="group" aria-label="Continuous tallies on Shift plus 1 through 9">
+    {% assign sand_marain_keys = '!,@,#,$,%,^,&,*,(' | split: ',' %}
+    {% for key in sand_marain_keys %}
+      <div class="sand-marain-showcase__number">
+        <span class="sand-marain-showcase__label">{{ forloop.index }}</span>
+        <span class="sand-marain-showcase__glyph" aria-hidden="true">{{ key | escape }}</span>
+      </div>
+    {% endfor %}
+  </div>
+  <input type="text" class="sand-marain-showcase__input" aria-label="Try Sand-Marain" aria-describedby="marain-tally-keys" placeholder="Try the keys here" autocomplete="off" autocapitalize="off" spellcheck="false">
   <p class="sand-marain-showcase__links">
-    <a href="{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.ttf' | relative_url }}?v=0.4" download>TTF</a>
-    <a href="{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}?v=0.4" download>WOFF2</a>
-    <a href="https://github.com/KO0I/sand-font/tree/5b882f8b18b87c71b8a4529a1a226b54ae7fcb31">Font source</a>
+    <a href="{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.ttf' | relative_url }}?v=0.5" download>TTF</a>
+    <a href="{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}?v=0.5" download>WOFF2</a>
+    <a href="https://github.com/KO0I/sand-font/tree/4c60e0a871bdc720db1787cc9cd4f3420a4af6d3">Font source</a>
     <a href="{{ '/assets/fonts/sand-marain/LICENSE.txt' | relative_url }}">GPL-3.0 license</a>
     <a href="{{ '/assets/fonts/sand-marain/FONT-EXCEPTION.md' | relative_url }}">Font embedding permission</a>
   </p>
