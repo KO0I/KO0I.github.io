@@ -28,7 +28,7 @@ image: '/images/surf.png'
 }
 @font-face {
   font-family: 'Sand-Marain';
-  src: url("{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}") format('woff2');
+  src: url("{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}?v=0.3") format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -60,12 +60,15 @@ image: '/images/surf.png'
   line-height: 1.4;
   margin: 12px 0 20px;
 }
-.sand-marain-showcase__alphabet {
+.sand-marain-showcase__alphabet,
+.sand-marain-showcase__numerals {
   display: grid;
-  grid-template-columns: repeat(13, minmax(0, 1fr));
   gap: 6px;
 }
-.sand-marain-showcase__pair {
+.sand-marain-showcase__alphabet { grid-template-columns: repeat(13, minmax(0, 1fr)); }
+.sand-marain-showcase__numerals { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+.sand-marain-showcase__pair,
+.sand-marain-showcase__number {
   display: grid;
   justify-items: center;
   padding: 6px 0;
@@ -84,6 +87,13 @@ image: '/images/surf.png'
   line-height: 1.25;
   margin-bottom: 4px;
 }
+.sand-marain-showcase__numerals-heading {
+  margin: 18px 0 8px;
+  color: #eee;
+}
+.sand-marain-showcase__number .sand-marain-showcase__glyph {
+  font-size: clamp(2rem, 4.5vw, 2.6rem);
+}
 .sand-marain-showcase__links {
   display: flex;
   flex-wrap: wrap;
@@ -93,6 +103,7 @@ image: '/images/surf.png'
 }
 @media (max-width: 740px) {
   .sand-marain-showcase__alphabet { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .sand-marain-showcase__numerals { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 @media (max-width: 440px) {
   .sand-marain-showcase__alphabet { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -169,8 +180,8 @@ out" the gas giants in the end)*
 *(Mirror and extension of [The original Marain dictionary](https://marain-tools.netlify.app/))*
 
 <section id="sand-marain" class="sand-marain-showcase" aria-labelledby="sand-marain-heading">
-  <h4 id="sand-marain-heading">Sand-Marain v0.2</h4>
-  <p>An original, loop-free Marain typeface with geometric arcs and heavier capitals.</p>
+  <h4 id="sand-marain-heading">Sand-Marain v0.3</h4>
+  <p>Geometric Marain letterforms, heavier capitals and hollow-circle numerals.</p>
   <p class="sand-marain-showcase__sample">laysoeter skatsa</p>
   <div class="sand-marain-showcase__alphabet" role="group" aria-label="Sand-Marain lowercase and uppercase alphabet">
     {% assign sand_marain_letters = 'a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z' | split: ',' %}
@@ -183,10 +194,20 @@ out" the gas giants in the end)*
       </div>
     {% endfor %}
   </div>
+  <h5 class="sand-marain-showcase__numerals-heading">Numerals</h5>
+  <div class="sand-marain-showcase__numerals" role="group" aria-label="Sand-Marain numerals zero to nine">
+    {% assign sand_marain_digits = '0,1,2,3,4,5,6,7,8,9' | split: ',' %}
+    {% for digit in sand_marain_digits %}
+      <div class="sand-marain-showcase__number">
+        <span class="sand-marain-showcase__label">{{ digit }}</span>
+        <span class="sand-marain-showcase__glyph" aria-hidden="true">{{ digit }}</span>
+      </div>
+    {% endfor %}
+  </div>
   <p class="sand-marain-showcase__links">
-    <a href="{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.ttf' | relative_url }}" download>TTF</a>
-    <a href="{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}" download>WOFF2</a>
-    <a href="https://github.com/KO0I/sand-font/tree/469e4ccdb3a8edfe51846d0e7005b214d747ae09">Font source</a>
+    <a href="{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.ttf' | relative_url }}?v=0.3" download>TTF</a>
+    <a href="{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}?v=0.3" download>WOFF2</a>
+    <a href="https://github.com/KO0I/sand-font/tree/fa833d7aa927d77e97d63e6d897b568d0ed3ff69">Font source</a>
     <a href="{{ '/assets/fonts/sand-marain/LICENSE.txt' | relative_url }}">GPL-3.0 license</a>
     <a href="{{ '/assets/fonts/sand-marain/FONT-EXCEPTION.md' | relative_url }}">Font embedding permission</a>
   </p>
