@@ -28,7 +28,7 @@ image: '/images/surf.png'
 }
 @font-face {
   font-family: 'Sand-Marain';
-  src: url("{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}?v=0.3") format('woff2');
+  src: url("{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}?v=0.4") format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -93,6 +93,9 @@ image: '/images/surf.png'
 }
 .sand-marain-showcase__number .sand-marain-showcase__glyph {
   font-size: clamp(2rem, 4.5vw, 2.6rem);
+}
+.sand-marain-showcase__handwriting .sand-marain-showcase__glyph {
+  font-feature-settings: 'ss02' 1;
 }
 .sand-marain-showcase__links {
   display: flex;
@@ -180,7 +183,7 @@ out" the gas giants in the end)*
 *(Mirror and extension of [The original Marain dictionary](https://marain-tools.netlify.app/))*
 
 <section id="sand-marain" class="sand-marain-showcase" aria-labelledby="sand-marain-heading">
-  <h4 id="sand-marain-heading">Sand-Marain v0.3</h4>
+  <h4 id="sand-marain-heading">Sand-Marain v0.4</h4>
   <p>Geometric Marain letterforms, heavier capitals and hollow-circle numerals.</p>
   <p class="sand-marain-showcase__sample">laysoeter skatsa</p>
   <div class="sand-marain-showcase__alphabet" role="group" aria-label="Sand-Marain lowercase and uppercase alphabet">
@@ -204,10 +207,20 @@ out" the gas giants in the end)*
       </div>
     {% endfor %}
   </div>
+  <h5 class="sand-marain-showcase__numerals-heading">Handwritten numerals</h5>
+  <p>Each horizontal ellipse represents three circles (OpenType stylistic set 2).</p>
+  <div class="sand-marain-showcase__numerals sand-marain-showcase__handwriting" role="group" aria-label="Sand-Marain handwritten numerals zero to nine">
+    {% for digit in sand_marain_digits %}
+      <div class="sand-marain-showcase__number">
+        <span class="sand-marain-showcase__label">{{ digit }}</span>
+        <span class="sand-marain-showcase__glyph" aria-hidden="true">{{ digit }}</span>
+      </div>
+    {% endfor %}
+  </div>
   <p class="sand-marain-showcase__links">
-    <a href="{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.ttf' | relative_url }}?v=0.3" download>TTF</a>
-    <a href="{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}?v=0.3" download>WOFF2</a>
-    <a href="https://github.com/KO0I/sand-font/tree/fa833d7aa927d77e97d63e6d897b568d0ed3ff69">Font source</a>
+    <a href="{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.ttf' | relative_url }}?v=0.4" download>TTF</a>
+    <a href="{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}?v=0.4" download>WOFF2</a>
+    <a href="https://github.com/KO0I/sand-font/tree/5b882f8b18b87c71b8a4529a1a226b54ae7fcb31">Font source</a>
     <a href="{{ '/assets/fonts/sand-marain/LICENSE.txt' | relative_url }}">GPL-3.0 license</a>
     <a href="{{ '/assets/fonts/sand-marain/FONT-EXCEPTION.md' | relative_url }}">Font embedding permission</a>
   </p>
