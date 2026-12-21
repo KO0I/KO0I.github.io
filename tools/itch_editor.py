@@ -100,6 +100,12 @@ class Editor:
         field.fill(title)
         self.insert_body(form, body)
 
+        # The editor preselects recent build uploads. Archive devlogs only
+        # include the source post media.
+        attachments = form.locator(".listed_attachments .file_attachment").get_by_role("button", name="Remove", exact=True)
+        while attachments.count():
+            attachments.first.click()
+
         # Do not mark archive entries as a major game launch or update.
         for select in form.locator("select:visible").all():
             general = select.locator("option").filter(has_text=re.compile(r"^\s*General (?:update|post|announcement)", re.I))
@@ -115,8 +121,11 @@ class Editor:
         # Visibility is explicitly switched from draft to published. Saving a
         # draft alone would not make it appear on the project page.
         public_label = re.compile(r"^\s*(?:Published|Public)\b", re.I)
+        checkbox = form.locator('input[name="post[published]"][type="checkbox"]')
         radios = form.get_by_label(public_label)
-        if radios.count() == 1 and radios.get_attribute("type") == "radio":
+        if checkbox.count() == 1:
+            checkbox.check()
+        elif radios.count() == 1 and radios.get_attribute("type") == "radio":
             published = radios.first
             if published.is_visible():
                 published.check()

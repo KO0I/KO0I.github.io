@@ -20,8 +20,8 @@ class EditorTests(unittest.TestCase):
                   <select name="post[type]"><option value="major">Major update</option>
                   <option value="general">General update or announcement</option></select>
                   <div contenteditable="true"></div>
-                  <label><input type="radio" name="visibility" value="draft" checked> Draft</label>
-                  <label><input type="radio" name="visibility" value="published"> Published</label>
+                  <label>Visibility <input type="checkbox" name="post[published]"> Published</label>
+                  <div class="listed_attachments"><div class="file_attachment"><button type="button" onclick="this.parentNode.remove()">Remove</button></div></div>
                   <button type="submit">Save</button>
                 </form>
                 <script>window.submits = 0; document.querySelector('form').onsubmit = event => {
@@ -31,8 +31,9 @@ class EditorTests(unittest.TestCase):
                 save = editor.prepare("RFL devlog", '<p>Gameplay</p><img src="https://example.com/clip.gif"><a href="https://bsky.app/post">Original</a>')
                 self.assertEqual(page.get_by_label("Title").input_value(), "RFL devlog")
                 self.assertEqual(page.locator("select").input_value(), "general")
-                self.assertTrue(page.get_by_label("Published").is_checked())
+                self.assertTrue(page.locator('input[name="post[published]"]').is_checked())
                 self.assertEqual(page.locator("[contenteditable] img").get_attribute("src"), "https://example.com/clip.gif")
+                self.assertEqual(page.locator(".file_attachment").count(), 0)
                 self.assertEqual(page.evaluate("window.submits"), 0)
                 save.click()
                 self.assertEqual(page.evaluate("window.submits"), 1)
