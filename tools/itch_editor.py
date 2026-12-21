@@ -9,7 +9,9 @@ import subprocess
 from contextlib import contextmanager
 from urllib.parse import urlsplit
 
-from itch_mirror import REPOSITORY
+from itch_mirror import PROJECT, REPOSITORY
+import bsky_sync
+import html
 
 GAME_ID = "4674106"
 DASHBOARD = f"https://itch.io/dashboard/game/{GAME_ID}/devlog"
@@ -65,6 +67,10 @@ class Editor:
             html_button.click()
             source = require(one_visible(form.locator("textarea")), "HTML source editor")
             source.fill(body)
+            # Redactor synchronizes its real form field on keyboard events.
+            source.press("End")
+            source.press("Space")
+            source.press("Backspace")
             html_button.click()
         else:
             # Insert rich HTML through the browser's editing command, which emits
@@ -93,6 +99,18 @@ class Editor:
         }""", body)
         if not retained:
             raise RuntimeError("itch.io removed a source link or image from the editor; publication stopped.")
+        submitted = form.locator('textarea[name="post[body]"]')
+        if submitted.count() == 1 and not submitted.evaluate('''(field, source) => {
+            const actual = new DOMParser().parseFromString(field.value, "text/html");
+            const expected = new DOMParser().parseFromString(source, "text/html");
+            return actual.body.textContent.trim() === expected.body.textContent.trim() &&
+                ["a[href]", "img[src]"].every(selector => {
+                    const attr = selector.startsWith("a") ? "href" : "src";
+                    const values = Array.from(actual.querySelectorAll(selector), element => element.getAttribute(attr));
+                    return Array.from(expected.querySelectorAll(selector)).every(element => values.includes(element.getAttribute(attr)));
+                });
+        }''', body):
+            raise RuntimeError("The submitted rich-text field did not synchronize; publication stopped.")
 
     def prepare(self, title, body):
         field = self.title_field()
@@ -150,18 +168,51 @@ class Editor:
         ), "devlog save button")
 
 
+def verify_published_page(page, entry):
+    if not page.url.startswith(PROJECT + "/devlog/"):
+        return None
+    content = html.unescape(page.content())
+    sources = [bsky_sync.web_url(uri) for uri in entry["uris"]]
+    if (page.get_by_text(entry["title"], exact=True).count() and
+            all(url in content for url in sources + entry.get("media_urls", []))):
+        return page.url
+    return None
+
+
 @contextmanager
-def open_editor(storage_state):
+def open_session(storage_state):
     from playwright.sync_api import sync_playwright
 
-    state = json.loads(storage_state)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
-            context = browser.new_context(storage_state=state)
-            yield new_post(context.new_page())
+            context = browser.new_context(storage_state=json.loads(storage_state))
+            yield context
         finally:
             browser.close()
+
+
+@contextmanager
+def open_editor(storage_state):
+    with open_session(storage_state) as context:
+        yield new_post(context.new_page())
+
+
+def reconcile_published(storage_state, entry):
+    with open_session(storage_state) as context:
+        page = context.new_page()
+        page.goto(DASHBOARD, wait_until="domcontentloaded")
+        link = page.get_by_role("link", name=entry["title"], exact=True)
+        if link.count() != 1:
+            return None
+        row = link.locator("xpath=ancestor::tr[1]")
+        if not row.get_by_text("PUBLISHED", exact=True).count():
+            return None
+        url = link.get_attribute("href")
+        if not url or not url.startswith(PROJECT + "/devlog/"):
+            return None
+        page.goto(url, wait_until="domcontentloaded")
+        return verify_published_page(page, entry)
 
 
 def setup_login(save_secret):

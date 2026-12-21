@@ -13,6 +13,7 @@ import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote, urlsplit
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
@@ -227,7 +228,7 @@ def complete(ledger, url):
 
 
 def publish(bundle, output, ledger):
-    from itch_editor import open_editor
+    from itch_editor import open_editor, verify_published_page
 
     if not os.environ.get("ITCH_STORAGE_STATE"):
         raise RuntimeError("Configure the authenticated itch.io browser session before publishing.")
@@ -240,14 +241,11 @@ def publish(bundle, output, ledger):
         ledger["pending"] = entry
         checkpoint(ledger)
         submit.click(timeout=30_000)
-        editor.page.wait_for_timeout(2_000)
-    for _ in range(8):
-        url = find_published(entry)
-        if url:
-            complete(ledger, url)
-            return
-        time.sleep(5)
-    raise RuntimeError("Publication is unconfirmed. The next run will reconcile the pending devlog.")
+        editor.page.wait_for_url(re.compile(re.escape(PROJECT) + r"/devlog/\d+/"), wait_until="domcontentloaded", timeout=60_000)
+        url = verify_published_page(editor.page, entry)
+    if not url:
+        raise RuntimeError("Publication is unconfirmed. The next run will reconcile the pending devlog.")
+    complete(ledger, url)
 
 
 def main():
@@ -263,7 +261,15 @@ def main():
         parser.error("Publication is scheduled through GitHub Actions and always uses the next queued day.")
     ledger = load_ledger()
     if ledger["pending"] and args.publish:
-        url = find_published(ledger["pending"])
+        try:
+            url = find_published(ledger["pending"])
+        except HTTPError as error:
+            if error.code != 429:
+                raise
+            url = None
+        if not url and os.environ.get("ITCH_STORAGE_STATE"):
+            from itch_editor import reconcile_published
+            url = reconcile_published(os.environ["ITCH_STORAGE_STATE"], ledger["pending"])
         if not url:
             raise RuntimeError("A previous attempt is unconfirmed; inspect the itch.io dashboard before retrying.")
         complete(ledger, url)
