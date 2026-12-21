@@ -21,7 +21,7 @@ I have had this game idea bouncing around in my head for a long time. Expressive
 
 Set in some post-scarcity civilization, the suit is invincible. 
 
-<span class="marain"> rabin pren <span>
+<span class="marain"> rabin pren </span>
 
 ## Surface Details:
 Thanks to [Loren Schmidt](https://bsky.app/profile/lorenschmidt.bsky.social) for the inspiration for a lovely raytracing style that I found more accessible than tumbling headlong into fancy, GUI-intensive tooling.

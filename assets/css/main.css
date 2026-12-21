@@ -4,16 +4,7 @@
   animation: glitch 1.4s steps(20, end) infinite;
 }
 
-@font-face {
-  font-family: "Marain";
-  src: url("../fonts/marain.woff") format("woff");
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-
 .marain {
-  font-family: "Marain", sans-serif !important;
   font-size: 1.4em;
 }
 

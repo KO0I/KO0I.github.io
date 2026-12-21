@@ -27,8 +27,8 @@ image: '/images/surf.png'
   }
 }
 @font-face {
-  font-family: 'Sand-Marain';
-  src: url("{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}?v=0.5") format('woff2');
+  font-family: 'Sand-Marain specimen';
+  src: url("{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}") format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -52,7 +52,7 @@ image: '/images/surf.png'
 .sand-marain-showcase__sample,
 .sand-marain-showcase__input,
 .sand-marain-showcase__glyph {
-  font-family: 'Sand-Marain', monospace;
+  font-family: 'Sand-Marain specimen', monospace;
   font-weight: 400;
   color: #edf5f5;
 }
@@ -250,7 +250,7 @@ out" the gas giants in the end)*
   <input type="text" class="sand-marain-showcase__input" aria-label="Try Sand-Marain" aria-describedby="marain-tally-keys" placeholder="Try the keys here" autocomplete="off" autocapitalize="off" spellcheck="false">
   <p class="sand-marain-showcase__links">
     <a href="{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.ttf' | relative_url }}?v=0.5" download>TTF</a>
-    <a href="{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}?v=0.5" download>WOFF2</a>
+    <a href="{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}" download>WOFF2</a>
     <a href="https://github.com/KO0I/sand-font/tree/fe269825c8e327688f8960756ad0c327df30c070">Font source</a>
     <a href="{{ '/assets/fonts/sand-marain/LICENSE.txt' | relative_url }}">GPL-3.0 license</a>
     <a href="{{ '/assets/fonts/sand-marain/FONT-EXCEPTION.md' | relative_url }}">Font embedding permission</a>
