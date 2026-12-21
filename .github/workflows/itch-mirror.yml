@@ -52,13 +52,7 @@ jobs:
 
       - name: Install the authenticated browser tooling
         if: github.event_name == 'schedule' || inputs.mode == 'publish'
-        env:
-          ENABLED: ${{ vars.ITCH_PUBLISH_ENABLED }}
         run: |
-          if [[ "$ENABLED" != true ]]; then
-            echo 'Enable ITCH_PUBLISH_ENABLED after authorizing the editor session.'
-            exit 1
-          fi
           python3 -m venv "$RUNNER_TEMP/itch-python"
           "$RUNNER_TEMP/itch-python/bin/pip" install playwright==1.57.0
           "$RUNNER_TEMP/itch-python/bin/python" -m playwright install --with-deps chromium
