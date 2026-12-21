@@ -66,7 +66,7 @@
 // Reserve shifted numeral keys for the interactive tally specimen.
 @font-face {
   font-family: "Sand-Marain";
-  src: url("{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}") format("woff2");
+  src: url("{{ '/assets/fonts/sand-marain/Sand-Marain-Regular.woff2' | relative_url }}?v=0.6") format("woff2");
   unicode-range: U+0020, U+0030-0039, U+0041-005A, U+0061-007A;
   font-display: swap;
 }
