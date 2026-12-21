@@ -1,0 +1,83 @@
+name: Mirror RFL devlogs to itch.io
+
+on:
+  schedule:
+    - cron: "17 16 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Prepare a preview or publish the next queued date
+        type: choice
+        options: [preview, publish]
+        default: preview
+      source_date:
+        description: Optional source date for preview (YYYY-MM-DD)
+        type: string
+        required: false
+
+permissions:
+  contents: write
+
+# Coordinate with the Pages Bluesky sync, which also commits to the default branch.
+concurrency:
+  group: bsky-sync
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    if: github.ref_name == github.event.repository.default_branch && (github.event_name == 'workflow_dispatch' || vars.ITCH_PUBLISH_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure FFmpeg is installed
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+
+      - name: Test the mirror and GIF conversion
+        run: python3 -m unittest discover -s .github/tests -p test_itch_mirror.py
+
+      - name: Prepare a preview
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'preview'
+        env:
+          SOURCE_DATE: ${{ inputs.source_date }}
+        run: |
+          args=(--output "$RUNNER_TEMP/itch-preview")
+          if [[ -n "$SOURCE_DATE" ]]; then args+=(--source-date "$SOURCE_DATE"); fi
+          python3 tools/itch_mirror.py "${args[@]}"
+
+      - name: Install the authenticated browser tooling
+        if: github.event_name == 'schedule' || inputs.mode == 'publish'
+        env:
+          ENABLED: ${{ vars.ITCH_PUBLISH_ENABLED }}
+        run: |
+          if [[ "$ENABLED" != true ]]; then
+            echo 'Enable ITCH_PUBLISH_ENABLED after authorizing the editor session.'
+            exit 1
+          fi
+          python3 -m venv "$RUNNER_TEMP/itch-python"
+          "$RUNNER_TEMP/itch-python/bin/pip" install playwright==1.57.0
+          "$RUNNER_TEMP/itch-python/bin/python" -m playwright install --with-deps chromium
+          "$RUNNER_TEMP/itch-python/bin/python" -m unittest discover -s .github/tests -p test_itch_editor.py
+
+      - name: Publish the oldest queued date
+        if: github.event_name == 'schedule' || inputs.mode == 'publish'
+        env:
+          ITCH_STORAGE_STATE: ${{ secrets.ITCH_STORAGE_STATE }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          "$RUNNER_TEMP/itch-python/bin/python" tools/itch_mirror.py --publish --output "$RUNNER_TEMP/itch-preview"
+
+      - name: Retain the generated preview
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: itch-devlog-preview
+          path: ${{ runner.temp }}/itch-preview/
+          if-no-files-found: ignore
+          retention-days: 30

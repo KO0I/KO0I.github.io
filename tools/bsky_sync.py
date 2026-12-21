@@ -50,13 +50,25 @@ def fetch_feed(max_pages):
         data = fetch_json("app.bsky.feed.getAuthorFeed", params)
         for item in data.get("feed", []):
             post = item["post"]
-            if post["author"].get("handle") != HANDLE:
+            reason = item.get("reason") or {}
+            if reason.get("$type") == "app.bsky.feed.defs#reasonRepost" or post["author"].get("handle") != HANDLE:
                 continue  # skip reposts of other people
             posts.append(post)
         cursor = data.get("cursor")
         if not cursor or not data.get("feed"):
             break
     return posts
+
+
+def tagged_posts(posts):
+    """Select original, top-level posts with the project hashtag."""
+    hashtag = re.compile(r"(?<!\w)#" + re.escape(HASHTAG) + r"(?!\w)", re.IGNORECASE)
+    return [
+        post for post in posts
+        if post["author"].get("handle") == HANDLE
+        and not post["record"].get("reply")
+        and hashtag.search(post["record"].get("text", ""))
+    ]
 
 
 def synced_uris():
@@ -147,6 +159,25 @@ _pds_cache = {}
 def fetch_json_url(url):
     with urlopen(Request(url, headers={"User-Agent": UA}), timeout=30) as resp:
         return json.load(resp)
+
+
+def fetch_blob(post, blob, fallback=None):
+    """Download a public AT Protocol blob, falling back to the view CDN."""
+    did = post["author"]["did"]
+    endpoint = pds_endpoint(did)
+    cid = blob.get("ref", {}).get("$link")
+    urls = []
+    if endpoint and cid:
+        urls.append(endpoint + "/xrpc/com.atproto.sync.getBlob?" + urlencode({"did": did, "cid": cid}))
+    if fallback:
+        urls.append(fallback)
+    for url in urls:
+        try:
+            with urlopen(Request(url, headers={"User-Agent": UA}), timeout=90) as response:
+                return response.read()
+        except OSError:
+            continue
+    raise RuntimeError("Unable to download the original Bluesky attachment.")
 
 
 def record_images(post):
@@ -326,10 +357,7 @@ def main():
 
     print(f"Fetching feed of @{HANDLE} ...")
     posts = fetch_feed(args.max_pages)
-    matches = [
-        p for p in posts
-        if HASHTAG in p["record"].get("text", "").lower()
-    ]
+    matches = tagged_posts(posts)
     print(f"{len(posts)} posts scanned, {len(matches)} tagged #{HASHTAG}.")
 
     known = synced_uris()
