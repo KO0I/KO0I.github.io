@@ -117,8 +117,18 @@ def assemble(artifact_id, token, dry_run, rotate, output):
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         root = Path(tmp) / 'rfl'
+        # Read the requested channel from the verified new package only.
+        # Replays must always preserve the pair in the live receipt.
+        incoming = Path(tmp) / 'incoming'
+        nightly = stage(artifact_id, token, False, incoming, current, paired=True)
+        if current is None:
+            keep_stable = json.loads((incoming / 'version.json').read_bytes()).get('nightly_only', False)
+            if not isinstance(keep_stable, bool):
+                raise ValueError('Invalid nightly_only setting')
+            if keep_stable:
+                default = live
         stable = stage(str(default['artifact_id']), token, False, root, default, paired=True)
-        nightly = stage(artifact_id, token, False, root / 'nightly', current, paired=True)
+        incoming.rename(root / 'nightly')
         add_switchers(root, stable, nightly)
         if output.exists():
             shutil.rmtree(output)

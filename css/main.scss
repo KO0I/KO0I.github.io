@@ -49,7 +49,7 @@
 /* Marain overrides previously bundled with the icon stylesheet. */
 @font-face {
   font-family: "Sand";
-  src: url("{{ '/assets/fonts/sand-marain/Sand-Regular.woff2' | relative_url }}") format("woff2");
+  src: url("{{ '/assets/fonts/sand-marain/Sand-Regular.woff2?v=f3716d5' | relative_url }}") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
