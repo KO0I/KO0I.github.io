@@ -10,11 +10,11 @@ import receive_rfl as receiver
 from test_receive_rfl import fixture
 
 
-def release(number, handoff=True, extra=None):
+def release(number, handoff=True, extra=None, **metadata):
     label = f'Gestra-{number}-JS-WebGL2'
     html = f'<small id="releaseLabel" class="small">{label}</small>'
     files = {'index.html': html.encode(), 'app.js': label.encode(), **(extra or {})}
-    data, artifact, run = fixture(files=files, release_label=label, site_handoff=handoff)
+    data, artifact, run = fixture(files=files, release_label=label, site_handoff=handoff, **metadata)
     artifact['id'] = number
     return artifact, run, data, f'browser-artifact-{number}'
 
@@ -59,6 +59,28 @@ class ReleasePairTests(unittest.TestCase):
                              {'sha256': hashlib.sha256(html).hexdigest(), 'size': len(html)})
             self.assertNotEqual(receipt['source_index'], manifest['files']['index.html'])
         self.assertFalse((self.output / 'nightly/nightly').exists())
+
+    def test_nightly_only_preserves_stable_and_normal_rotation_resumes(self):
+        self.live = self.deploy('8')
+        self.saved['9'] = release(9, nightly_only=True)
+        self.live = self.deploy('9')
+        self.assertEqual(self.live['artifact_id'], 7)
+        self.assertEqual(self.live['nightly']['artifact_id'], 9)
+        self.assertEqual(self.deploy('9'), self.live)
+        self.assertEqual(self.deploy(''), self.live)
+        with self.assertRaisesRegex(ValueError, 'newer'):
+            self.deploy('8')
+        self.saved['10'] = release(10, nightly_only=False)
+        self.live = self.deploy('10')
+        self.assertEqual(self.live['artifact_id'], 9)
+        self.assertEqual(self.live['nightly']['artifact_id'], 10)
+
+    def test_invalid_nightly_mode_fails_before_replacing_site(self):
+        self.live = self.deploy('8')
+        self.saved['9'] = release(9, nightly_only='false')
+        with self.assertRaisesRegex(ValueError, 'nightly_only'):
+            self.deploy('9')
+        self.assertEqual(json.loads((self.output / 'deployment.json').read_bytes()), self.live)
 
     def test_reject_stale_dispatch_and_inconsistent_live_receipt(self):
         self.live = self.deploy('8')
