@@ -12,8 +12,19 @@ from playwright.sync_api import expect, sync_playwright
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
+    def copyfile(self, source, outputfile):
+        try:
+            super().copyfile(source, outputfile)
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # Chromium cancelled the resource while it was streaming.
+
     def log_message(self, *_args):
         pass
+
+
+def wait_for_paint(page):
+    # Allow resize observers and scheduled canvas draws to run before sampling.
+    page.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
 
 
 def run(site, chromium=None):
@@ -48,14 +59,17 @@ def run(site, chromium=None):
             expect(lens).to_be_visible()
             assert page.locator('#lg-controls input[type=range]').count() == 12
             original = json.loads(page.locator('#lg-json').input_value())
-            page.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+            wait_for_paint(page)
             before = lens.evaluate('(canvas) => canvas.toDataURL()')
             page.locator('#lg-lensRefraction').fill('0.75')
             expect(page.locator('#lg-lensRefraction-value')).to_have_text('0.75')
-            page.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
-            after = lens.evaluate('(canvas) => canvas.toDataURL()')
+            after = page.wait_for_function("""before => {
+                const lens = document.querySelector('#lg-glass');
+                if (lens.hidden) return false;
+                const pixels = lens.toDataURL();
+                return pixels !== before && pixels;
+            }""", arg=before, polling=100, timeout=10000).json_value()
             Path('/tmp/liquid-glass-render.png').write_bytes(base64.b64decode(after.split(',')[1]))
-            assert after != before, f'Refraction did not change GPU pixels: {errors}'
             assert json.loads(page.locator('#lg-json').input_value())['look']['lensRefraction'] == .75
 
             page.locator('#lg-shape').select_option('circle')
@@ -110,18 +124,28 @@ def run(site, chromium=None):
             expect(page.locator('#lg-json')).to_be_visible()
 
             page.set_viewport_size({'width': 390, 'height': 844})
+            wait_for_paint(page)
             expect(status).to_contain_text('WebGPU ready', timeout=30000)
             expect(lens).to_be_visible()
             page.locator('#lg-width').fill('480')
             page.locator('#lg-center').click()
-            bounds = page.locator('#lg-stage').bounding_box()
-            box = lens.bounding_box()
+            # ResizeObserver can hide the lens after the previous ready check.
+            # Measure both elements in one frame once capture finishes.
+            bounds, box = page.wait_for_function("""() => {
+                const stage = document.querySelector('#lg-stage');
+                const lens = document.querySelector('#lg-glass');
+                if (!lens.getClientRects().length ||
+                    !document.querySelector('#lg-status').textContent.includes('WebGPU ready'))
+                    return false;
+                return [stage, lens].map(el => el.getBoundingClientRect().toJSON());
+            }""", timeout=30000).json_value()
             assert box['width'] <= bounds['width'] + 1
             assert box['x'] >= bounds['x'] - 1
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             expect(status).to_contain_text('WebGPU ready', timeout=30000)
             page.screenshot(path='/tmp/liquid-glass-mobile.png', full_page=True)
             page.set_viewport_size({'width': 1440, 'height': 1100})
+            wait_for_paint(page)
             expect(status).to_contain_text('WebGPU ready', timeout=30000)
             page.locator('#lg-reset').click()
             page.locator('#lg-controls details').evaluate_all('(details) => details.forEach(d => d.open = false)')
