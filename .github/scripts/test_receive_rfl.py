@@ -30,6 +30,18 @@ def fixture(name='rfl-release', files=None, **metadata):
     return data, artifact, run
 
 class ReceiverTests(unittest.TestCase):
+    def test_ogg_paths(self):
+        def inspect(name):
+            files = {"index.html": b"game", name: b"sample"}
+            data, artifact, run = fixture(files=files)
+            bundle.inspect_bundle(data, artifact, run, False)
+
+        digest = hashlib.sha256(b"sample").hexdigest()
+        inspect(f"sounds/{digest}.ogg")
+        for path in ("sounds/sample.ogg", f"{digest}.ogg", f"sounds/sub/{digest}.ogg"):
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "Forbidden archive path"):
+                inspect(path)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
