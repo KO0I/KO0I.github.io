@@ -104,7 +104,8 @@ def inspect_bundle(data, artifact, run, dry_run):
                 any(not p or p.startswith('.') for p in name.rstrip('/').split('/')) or
                 not re.fullmatch(r'[A-Za-z0-9_./-]+', name) or
                 ('interior' in name.lower() and not gameplay_interior_path(name) and not (entry.is_dir() and name in {'plate-interiors/', 'plate-interiors/assets/', 'plate-interiors/assets/afterlight/', 'plate-interiors/assets/character-detail/', 'plate-interiors/vendor/', 'plate-interiors/vendor/dither3d/'})) or
-                (not entry.is_dir() and PurePosixPath(name).suffix not in EXTENSIONS)):
+                (not entry.is_dir() and PurePosixPath(name).suffix not in EXTENSIONS
+                    and not re.fullmatch(r"sounds/[0-9a-f]{64}\.ogg", name))):
                 raise ValueError('Forbidden archive path')
             kind = stat.S_IFMT(entry.external_attr >> 16)
             if kind not in (0, stat.S_IFREG, stat.S_IFDIR) or entry.flag_bits & 1:
