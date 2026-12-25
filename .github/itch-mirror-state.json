@@ -27,18 +27,21 @@
       ],
       "url": "https://chipchirp.itch.io/rasd-fastwalker-league/devlog/1894764/rfl-devlog-2026-10-21",
       "published_on": "2026-12-23"
+    },
+    {
+      "title": "RFL devlog — 2026-10-22",
+      "source_date": "2026-10-22",
+      "uris": [
+        "at://did:plc:co5a6hz2j6p5flyejvkc4aaf/app.bsky.feed.post/3mygzt5vxac2w",
+        "at://did:plc:co5a6hz2j6p5flyejvkc4aaf/app.bsky.feed.post/3myhcgeeqmk22"
+      ],
+      "media_urls": [
+        "https://raw.githubusercontent.com/KO0I/KO0I.github.io/52cd5a9c6ff6ca9434f4a2f612f3a220586a7436/images/itch-devlogs/2026-10-22/3mygzt5vxac2w.gif",
+        "https://raw.githubusercontent.com/KO0I/KO0I.github.io/52cd5a9c6ff6ca9434f4a2f612f3a220586a7436/images/itch-devlogs/2026-10-22/3myhcgeeqmk22.gif"
+      ],
+      "url": "https://chipchirp.itch.io/rasd-fastwalker-league/devlog/1905322/rfl-devlog-2026-10-22",
+      "published_on": "2026-12-25"
     }
   ],
-  "pending": {
-    "title": "RFL devlog — 2026-10-22",
-    "source_date": "2026-10-22",
-    "uris": [
-      "at://did:plc:co5a6hz2j6p5flyejvkc4aaf/app.bsky.feed.post/3mygzt5vxac2w",
-      "at://did:plc:co5a6hz2j6p5flyejvkc4aaf/app.bsky.feed.post/3myhcgeeqmk22"
-    ],
-    "media_urls": [
-      "https://raw.githubusercontent.com/KO0I/KO0I.github.io/52cd5a9c6ff6ca9434f4a2f612f3a220586a7436/images/itch-devlogs/2026-10-22/3mygzt5vxac2w.gif",
-      "https://raw.githubusercontent.com/KO0I/KO0I.github.io/52cd5a9c6ff6ca9434f4a2f612f3a220586a7436/images/itch-devlogs/2026-10-22/3myhcgeeqmk22.gif"
-    ]
-  }
+  "pending": null
 }
