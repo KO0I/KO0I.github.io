@@ -41,16 +41,19 @@
       ],
       "url": "https://chipchirp.itch.io/rasd-fastwalker-league/devlog/1905322/rfl-devlog-2026-10-22",
       "published_on": "2026-12-25"
+    },
+    {
+      "title": "RFL devlog — 2026-10-28",
+      "source_date": "2026-10-28",
+      "uris": [
+        "at://did:plc:co5a6hz2j6p5flyejvkc4aaf/app.bsky.feed.post/3myxc76mvws2a"
+      ],
+      "media_urls": [
+        "https://raw.githubusercontent.com/KO0I/KO0I.github.io/c2b5a4034e20706932fcf0ecd61fe9d1196284f3/images/itch-devlogs/2026-10-28/3myxc76mvws2a-1.jpg"
+      ],
+      "url": "https://chipchirp.itch.io/rasd-fastwalker-league/devlog/1915143/rfl-devlog-2026-10-28",
+      "published_on": "2026-12-27"
     }
   ],
-  "pending": {
-    "title": "RFL devlog — 2026-10-28",
-    "source_date": "2026-10-28",
-    "uris": [
-      "at://did:plc:co5a6hz2j6p5flyejvkc4aaf/app.bsky.feed.post/3myxc76mvws2a"
-    ],
-    "media_urls": [
-      "https://raw.githubusercontent.com/KO0I/KO0I.github.io/c2b5a4034e20706932fcf0ecd61fe9d1196284f3/images/itch-devlogs/2026-10-28/3myxc76mvws2a-1.jpg"
-    ]
-  }
+  "pending": null
 }
