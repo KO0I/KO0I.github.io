@@ -55,5 +55,15 @@
       "published_on": "2026-12-27"
     }
   ],
-  "pending": null
+  "pending": {
+    "title": "RFL devlog — 2026-11-04",
+    "source_date": "2026-11-04",
+    "uris": [
+      "at://did:plc:co5a6hz2j6p5flyejvkc4aaf/app.bsky.feed.post/3mzh4ck3vts22"
+    ],
+    "media_urls": [
+      "https://raw.githubusercontent.com/KO0I/KO0I.github.io/761b05325df0dd42604297539e3bd36617d8604e/images/itch-devlogs/2026-11-04/3mzh4ck3vts22-1.jpg",
+      "https://raw.githubusercontent.com/KO0I/KO0I.github.io/761b05325df0dd42604297539e3bd36617d8604e/images/itch-devlogs/2026-11-04/3mzh4ck3vts22-2.jpg"
+    ]
+  }
 }
