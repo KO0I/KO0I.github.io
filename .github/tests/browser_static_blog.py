@@ -19,6 +19,12 @@ from audit_static_blog import audit, core_documents
 
 
 class Handler(SimpleHTTPRequestHandler):
+    def copyfile(self, source, outputfile):
+        try:
+            super().copyfile(source, outputfile)
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # Moving to the next listing cancels pending asset transfers.
+
     def translate_path(self, path: str) -> str:
         translated = super().translate_path(path)
         # GitHub Pages serves extensionless post URLs backed by .html files.
@@ -99,18 +105,23 @@ def run(site: Path, executable: str | None = None) -> dict[str, int]:
                     assert page.locator('.archive-list a').count() > 0
                     checks += 1
                     archive_posts = Counter(tuple(x) for x in page.locator('.archive-list a').evaluate_all('(els) => els.map(e => [e.getAttribute("href"), e.textContent.trim()])'))
-                    page.goto(origin + '/', wait_until='domcontentloaded')
+                    # The clicks above exercise the controls. Follow the rendered
+                    # links here without waiting for media or click stability.
+                    listing_url = origin + '/'
                     paginated_posts = []
                     visited = set()
                     while True:
-                        assert page.url not in visited, 'Pagination loop'
+                        response = page.goto(listing_url, wait_until='domcontentloaded')
+                        assert response and response.ok, f'Pagination failed at {listing_url}'
+                        assert page.url not in visited, f'Pagination loop at {page.url}'
                         visited.add(page.url)
                         paginated_posts.extend(tuple(x) for x in page.locator('.grid .article__title a').evaluate_all('(els) => els.map(e => [e.getAttribute("href"), e.textContent.trim()])'))
                         older = page.locator('.pagination a[rel="next"]')
                         if not older.count():
                             break
-                        older.click()
-                        page.wait_for_load_state('domcontentloaded')
+                        assert older.is_visible(), f'Hidden pagination link at {page.url}'
+                        listing_url = older.evaluate('(link) => link.href')
+                        assert listing_url.startswith(origin + '/'), f'Unexpected pagination URL: {listing_url}'
                         checks += 1
                     assert Counter(paginated_posts) == archive_posts, 'Pagination omits or repeats published posts'
                     page.goto(origin + '/tags/?tag=legacy-link', wait_until='domcontentloaded')
