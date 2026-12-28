@@ -71,30 +71,14 @@
       typeof era === "string" ? { name: era } : { ...era }
     );
 
-  const mergedEraDefinitions = () => {
-    const order = [];
-    const map = new Map();
-
-    const addEras = (sourceDataset) => {
-      normalizedEras(sourceDataset).forEach((era) => {
-        if (!era.name) return;
-        if (!map.has(era.name)) order.push(era.name);
-        map.set(era.name, { ...(map.get(era.name) || {}), ...era });
-      });
-    };
-
-    addEras(timelineDataset(trunkId()));
-    if (selectedTimelineId !== trunkId()) addEras(timelineDataset(selectedTimelineId));
-
-    return order.map((name) => map.get(name));
+  const activeLineage = () => {
+    const lineage = [];
+    for (let line = activeDefinition(); line; line = timelineDefinition(line.parent)) {
+      if (lineage.includes(line)) throw new Error("Circular timeline ancestry");
+      lineage.unshift(line);
+    }
+    return lineage;
   };
-
-  const mergedSources = () => ({
-    ...(timelineDataset(trunkId()).sources || {}),
-    ...(selectedTimelineId === trunkId()
-      ? {}
-      : timelineDataset(selectedTimelineId).sources || {}),
-  });
 
   const getSource = (id) => dataset?.sources?.[id] ?? { work: id, locator: "" };
 
@@ -122,53 +106,43 @@
   };
 
   const prepareActiveDataset = () => {
-    const trunk = timelineDataset(trunkId());
-    const active = timelineDataset(selectedTimelineId);
-    const definition = activeDefinition();
-    let events = [];
+    const lineage = activeLineage();
+    const eras = new Map();
+    const sources = {};
+    const events = [];
 
-    if (!definition || definition.kind === "trunk") {
-      events = (trunk.events || []).map((event) => ({
-        ...event,
-        _timelineId: trunkId(),
-        _timelineLabel: trunkDefinition()?.label || "Culture",
-        _shared: false,
-      }));
-    } else {
-      const forkYear = resolveForkYear(definition);
-      const shared = (trunk.events || [])
-        .filter((event) => forkYear === null || event.startYear <= forkYear)
-        .map((event) => ({
+    lineage.forEach((line, index) => {
+      const data = timelineDataset(line.id);
+      normalizedEras(data).forEach((era) => {
+        if (era.name) eras.set(era.name, { ...eras.get(era.name), ...era });
+      });
+      Object.assign(sources, data.sources);
+
+      // Each ancestor contributes history only up to its child's fork.
+      // Background can precede a founding without moving the fork itself.
+      const from = resolveForkYear(line) ?? -Infinity;
+      const through = resolveForkYear(lineage[index + 1]) ?? Infinity;
+      for (const event of data.events || []) {
+        const year = event.sortYear ?? event.startYear;
+        if (!Number.isFinite(year) || year > through || (year < from && !event.background)) continue;
+        events.push({
           ...event,
-          _timelineId: trunkId(),
-          _timelineLabel: trunkDefinition()?.label || "Culture",
-          _shared: true,
-        }));
+          _year: year,
+          _timelineId: line.id,
+          _timelineLabel: line.label,
+          _datingClass: data.datingClass,
+          _shared: line.id !== selectedTimelineId,
+        });
+      }
+    });
 
-      const branch = (active.events || [])
-        // The fork is a hard lower bound. Branch-specific history cannot
-        // leak backward onto the shared trunk.
-        .filter((event) => Number.isFinite(forkYear) && event.startYear >= forkYear)
-        .map((event) => ({
-          ...event,
-          _timelineId: selectedTimelineId,
-          _timelineLabel: definition.label,
-          _shared: false,
-        }));
-
-      events = [...shared, ...branch];
-    }
-
-    events = events
-      .filter((event) => Number.isFinite(event.startYear))
-      .sort((a, b) => a.startYear - b.startYear || String(a.id).localeCompare(String(b.id)));
-
+    // Preserve the author's sequence within an approximate date.
+    events.sort((a, b) => a._year - b._year);
     dataset = {
-      ...trunk,
-      ...active,
-      title: active.title || trunk.title,
-      eras: mergedEraDefinitions(),
-      sources: mergedSources(),
+      ...timelineDataset(selectedTimelineId),
+      lineage,
+      eras: [...eras.values()],
+      sources,
       events,
     };
   };
@@ -186,6 +160,9 @@
   const clearGeneratedOptions = (select) => {
     while (select.options.length > 1) select.remove(1);
   };
+
+  const matchesDating = (event, value) =>
+    !value || event.dating === value || event._datingClass === value;
 
   const fillFilters = ({ preserve = false } = {}) => {
     const previousEra = preserve ? eraSelect.value : "";
@@ -214,6 +191,10 @@
     if ([...sourceSelect.options].some((option) => option.value === previousSource)) {
       sourceSelect.value = previousSource;
     }
+    for (const option of datingSelect.options) {
+      option.disabled = !!option.value && !dataset.events.some((event) => matchesDating(event, option.value));
+    }
+    if (datingSelect.selectedOptions[0]?.disabled) datingSelect.value = "";
   };
 
   const renderWallpaperLayers = () => {
@@ -228,6 +209,7 @@
       layer.dataset.era = era.name;
 
       const image = document.createElement("img");
+      image.addEventListener("error", () => image.remove(), { once: true });
       image.src = era.wallpaper;
       image.alt = "";
       image.decoding = "async";
@@ -305,6 +287,8 @@
       event.description,
       event.basis,
       event.uncertainty,
+      event.dating,
+      event._datingClass?.replaceAll("-", " "),
       event._timelineLabel,
       ...(event.tags || []),
       sourceText,
@@ -320,7 +304,7 @@
     return dataset.events.filter((event) => {
       if (q && !eventHaystack(event).includes(q)) return false;
       if (era && event.era !== era) return false;
-      if (dating && event.dating !== dating) return false;
+      if (!matchesDating(event, dating)) return false;
 
       if (sourceWork) {
         const works = (event.sources || []).map((id) => getSource(id).work);
@@ -364,13 +348,36 @@
     return section;
   };
 
-  const createGap = (years) => {
+  const createBranchBrief = (definition, factor) => {
+    const brief = document.createElement("header");
+    brief.className = "culture-branch-brief";
+    const heading = document.createElement("h2");
+    heading.textContent = dataset.lineage.map((line) => line.label).join(" → ");
+    const description = document.createElement("p");
+    description.textContent = definition.description;
+    const rating = document.createElement("p");
+    rating.className = "culture-branch-brief__rating";
+    rating.textContent = "Integration Factor";
+    for (const [name, value] of [
+      ["Tendency", factor.tendency],
+      ["Convertcraft", factor.vessel_convertcraft],
+      ["Self-assessed", factor.self_assessed],
+    ]) {
+      const score = document.createElement("span");
+      score.textContent = `${name} ${value}%`;
+      rating.appendChild(score);
+    }
+    brief.append(heading, description, rating);
+    return brief;
+  };
+
+  const createGap = (text) => {
     const gap = document.createElement("div");
     gap.className = "culture-gap";
-    gap.setAttribute("aria-label", formatGap(years));
+    gap.setAttribute("aria-label", text);
 
     const label = document.createElement("span");
-    label.textContent = formatGap(years);
+    label.textContent = text;
     gap.appendChild(label);
     return gap;
   };
@@ -426,8 +433,9 @@
     item.className = `culture-entry ${index % 2 === 0 ? "culture-entry--left" : "culture-entry--right"}`;
     item.setAttribute("role", "listitem");
     item.dataset.dating = event.dating || "explicit";
+    if (event._datingClass) item.dataset.datingClass = event._datingClass;
     item.dataset.importance = event.importance || "normal";
-    item.dataset.startYear = String(event.startYear);
+    item.dataset.startYear = String(event._year);
     item.dataset.timeline = event._timelineId || trunkId();
     item.dataset.shared = String(Boolean(event._shared));
     item.id = eventDomId(event);
@@ -451,6 +459,17 @@
       figure.className = "culture-card__image";
 
       const img = document.createElement("img");
+      img.addEventListener("error", () => {
+        // Lazy artwork above the viewport can fail after a jump to the brief.
+        const above = figure.getBoundingClientRect().bottom < 0;
+        const bottom = item.getBoundingClientRect().bottom;
+        figure.remove();
+        card.classList.add("culture-card--no-image");
+        if (above) {
+          window.scrollBy({ top: item.getBoundingClientRect().bottom - bottom, behavior: "instant" });
+        }
+        scheduleRailPosition();
+      }, { once: true });
       img.src = detailImage;
       img.alt = detailImageAlt;
       img.loading = "lazy";
@@ -475,15 +494,14 @@
 
     const dating = document.createElement("span");
     dating.className = "culture-card__approx";
-    if (event.dating === "inferred") dating.textContent = "inferred";
-    else if (event.dating === "local-calendar") dating.textContent = "local calendar";
-    else dating.textContent = "dated";
+    const method = item.dataset.dating === "explicit" && !event._datingClass ? "dated" : item.dataset.dating;
+    dating.textContent = [event._datingClass, method].filter(Boolean).join(" · ").replaceAll("-", " ");
     date.appendChild(dating);
 
     if (selectedTimelineId !== trunkId()) {
       const lineage = document.createElement("span");
       lineage.className = `culture-card__lineage ${event._shared ? "is-shared" : "is-branch"}`;
-      lineage.textContent = event._shared ? "shared trunk" : event._timelineLabel;
+      lineage.textContent = event._shared ? `shared ${event._timelineLabel}` : event._timelineLabel;
       date.appendChild(lineage);
     }
 
@@ -648,7 +666,8 @@
     if (!active) return [];
 
     const all = timelineDefinitions().filter((definition) => definition.id !== selectedTimelineId);
-    if (active.kind === "trunk") return all.filter((definition) => definition.parent === active.id);
+    const children = all.filter((definition) => definition.parent === active.id);
+    if (active.kind === "trunk") return children;
 
     const parent = all.filter((definition) => definition.id === active.parent);
     const siblings = all.filter(
@@ -656,7 +675,7 @@
         definition.parent === active.parent &&
         definition.id !== active.id
     );
-    return [...parent, ...siblings];
+    return [...parent, ...siblings, ...children];
   };
 
   const positionSecondaryRails = () => {
@@ -751,6 +770,11 @@
       timelineChoices.appendChild(button);
     });
 
+    const selected = timelineChoices.querySelector(".is-active");
+    if (selected && timelineChoices.scrollWidth > timelineChoices.clientWidth) {
+      timelineChoices.scrollLeft = selected.offsetLeft - (timelineChoices.clientWidth - selected.offsetWidth) / 2;
+    }
+
     if (!active) {
       timelineSummary.textContent = "";
       return;
@@ -797,7 +821,7 @@
     if (active?.kind === "branch") {
       resultsText.textContent =
         `${events.length} event${events.length === 1 ? "" : "s"} shown · ` +
-        `${sharedCount} shared trunk · ${branchCount} ${active.label} branch`;
+        `${sharedCount} shared history · ${branchCount} ${active.label} branch`;
     } else {
       resultsText.textContent =
         `${events.length} event${events.length === 1 ? "" : "s"} shown · ` +
@@ -816,6 +840,7 @@
     let previousEra = null;
     let currentEraSection = null;
     let eventIndex = 0;
+    let brief = null;
 
     events.forEach((event) => {
       if (event.era !== previousEra) {
@@ -824,10 +849,16 @@
         previousEra = event.era;
       }
 
-      if (previous) {
-        const previousEnd = previous.endYear ?? previous.startYear;
-        const gap = event.startYear - previousEnd;
-        if (gap >= 250) currentEraSection.appendChild(createGap(gap));
+      if (!brief && !event._shared && dataset.rating?.integration_factor) {
+        brief = createBranchBrief(active, dataset.rating.integration_factor);
+        currentEraSection.appendChild(brief);
+      }
+
+      if (event.gapBefore) {
+        currentEraSection.appendChild(createGap(event.gapBefore));
+      } else if (previous) {
+        const gap = event._year - (previous.endYear ?? previous._year);
+        if (gap >= 250) currentEraSection.appendChild(createGap(formatGap(gap)));
       }
 
       currentEraSection.appendChild(createEvent(event, eventIndex));
@@ -838,7 +869,11 @@
     window.requestAnimationFrame(() => {
       syncWallpaperToScroll();
       positionSecondaryRails();
-      if (Number.isFinite(preserveYear)) scrollToNearestYear(preserveYear);
+      if (brief && preserveYear === resolveForkYear(active)) {
+        brief.scrollIntoView({ block: "start" });
+      } else if (Number.isFinite(preserveYear)) {
+        scrollToNearestYear(preserveYear);
+      }
     });
   };
 
@@ -917,11 +952,7 @@
       await Promise.all(
         manifest.timelines.map(async (definition) => {
           const source = normalizeSource(definition.source);
-          const loaded = await loadJson(source);
-          loaded.events = [...(loaded.events || [])]
-            .filter((event) => Number.isFinite(event.startYear))
-            .sort((a, b) => a.startYear - b.startYear);
-          datasets.set(definition.id, loaded);
+          datasets.set(definition.id, await loadJson(source));
         })
       );
 
