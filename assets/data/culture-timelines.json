@@ -22,10 +22,10 @@
       "id": "dance-party",
       "label": "Everlasting Dance Party",
       "kind": "branch",
-      "parent": "culture",
+      "parent": "ulterior",
       "source": "/assets/data/dance-party-history.json",
       "color": "#ff77ee",
-      "description": "Fan-created Everlasting Dance Party chronology. Set forkYear to attach it to the Culture trunk."
+      "description": "Founded by convertcraft and eccentric Culture warships. Before the Chargoes joined, the Dance Party had a small pan-human population drawn overwhelmingly from SC and ex-Contact. This Ulterior faction’s denizens could be described as being under delusions of Special Circumstances."
     },
     {
       "id": "chyrwmmhyre",

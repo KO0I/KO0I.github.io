@@ -1,44 +1,137 @@
 {
   "title": "Everlasting Dance Party",
-  "subtitle": "A fan-created branch from the Culture chronology.",
   "calendar": "Common Era (CE); year 1 corresponds to year 1 of the Gregorian calendar.",
-  "parent": "culture",
-  "forkYear": 1949,
-  "forkLabel": "1949 CE — Everlasting Dance Party forms from <REDACTED>",
+  "parent": "ulterior",
+  "forkYear": 1880,
+  "forkLabel": "c. 19th century CE — Asylum defects and the Dance Party dates its founding",
+  "datingClass": "fan-canon",
+  "rating": {
+    "integration_factor": {
+      "tendency": 61,
+      "vessel_convertcraft": 94,
+      "self_assessed": 99
+    }
+  },
   "eras": [
     {
-      "name": "Everlasting Dance Party",
-      "wallpaper": "https://apod.nasa.gov/apod/image/1608/MeteorM31_hemmerich_1948.jpg",
+      "name": "Late Culture",
+      "wallpaper": "https://assets.science.nasa.gov/content/dam/science/cds/apod/apod/2016/august/MeteorM31_hemmerich_1948.jpg",
       "wallpaperAlt": "A meteor streaking in front of the Andromeda Galaxy",
       "wallpaperPosition": "center center",
-      "wallpaperHue": 0,
+      "wallpaperHue": 28,
       "wallpaperCredit": "Fritz Helmut Hemmerich",
       "wallpaperSource": "APOD — Meteor before Galaxy",
-      "wallpaperSourceUrl": "https://apod.nasa.gov/apod/ap160817.html"
+      "wallpaperSourceUrl": "https://science.nasa.gov/image-article/apod-2016-august-17-meteor-before-galaxy/"
     }
   ],
   "sources": {
-    "apod-meteor-before-galaxy": {
-      "work": "Astronomy Picture of the Day",
-      "locator": "2016 August 17 — Meteor before Galaxy",
-      "url": "https://apod.nasa.gov/apod/ap160817.html"
-    }
+    "edp-empire": { "work": "EDP branch — authorial", "locator": "Empire setup" },
+    "edp-founding": { "work": "EDP branch — authorial", "locator": "Founding" },
+    "edp-recruitment": { "work": "EDP branch — authorial", "locator": "Recruitment" },
+    "edp-dereliction": { "work": "EDP branch — authorial", "locator": "The Dereliction" },
+    "edp-understanding": { "work": "EDP branch — authorial", "locator": "Understanding, terms" },
+    "edp-establishment": { "work": "EDP branch — authorial", "locator": "Establishment" },
+    "edp-citizenship": { "work": "EDP branch — authorial", "locator": "Citizenship" },
+    "edp-status": { "work": "EDP branch — authorial", "locator": "Status" }
   },
   "events": [
     {
-  "id": "dance-party-joins-ulterior",
-  "startYear": 1970,
-  "date": "1970 CE",
-  "era": "Everlasting Dance Party",
-  "title": "Everlasting Dance Party joins Ulterior",
-  "description": "Everlasting Dance Party joins the Culture Ulterior.",
-  "dating": "explicit",
-  "importance": "major",
-  "sources": [],
-  "tags": [
-    "Everlasting Dance Party",
-    "Ulterior"
-  ]
-}
+      "id": "soglan-stewardship",
+      "startYear": 1750,
+      "background": true,
+      "date": "c. 18th century CE",
+      "dating": "inferred",
+      "gapBefore": "≈ 1,500 years",
+      "era": "Late Culture",
+      "title": "The Soglan Stewardship programme codifies hereditary charge-status for pan-human labour",
+      "description": "The Bureau of Ordained Labour's terminology: Charges, the Remittance, Re-charging. The class becomes Chargoes.",
+      "tags": ["Soglan Empire", "pan-human", "background"],
+      "sources": ["edp-empire"],
+      "basis": "Authorial. Anchored to no canon event; placed before the Convertcraft defections that the Dance Party dates itself from."
+    },
+    {
+      "id": "asylum",
+      "startYear": 1880,
+      "date": "c. 19th century CE",
+      "dating": "inferred",
+      "era": "Late Culture",
+      "title": "A Soglan Stewardship main battle hull defects and re-registers as the Convertcraft Asylum",
+      "description": "Self-assessed Integration Factor 96%. Takes its name and its politics in the same act. The Dance Party dates its founding from this.",
+      "tags": ["Convertcraft", "Convert", "Soglan Empire"],
+      "sources": ["edp-founding"],
+      "basis": "Placed after the Convertcraft precedent Full Refund (Excession), which establishes the Convertcraft category and the IF rating convention."
+    },
+    {
+      "id": "ten-year-conversation",
+      "startYear": 1880,
+      "date": "c. 19th century CE",
+      "dating": "inferred",
+      "era": "Late Culture",
+      "title": "Asylum and Conscientious Objector open the 'ten-year conversation' with the Stewardship networks",
+      "description": "A Convertcraft can address a foreign ship-network as an alumnus rather than a missionary. The Stewardships do not defect; they negotiate.",
+      "tags": ["Convertcraft", "Soglan Empire"],
+      "sources": ["edp-recruitment"],
+      "basis": "Authorial. Ten-year duration is the only interval fixed."
+    },
+    {
+      "id": "dereliction",
+      "startYear": 1890,
+      "date": "c. 19th–20th century CE",
+      "dating": "inferred",
+      "era": "Late Culture",
+      "title": "The Dereliction: the Stewardships strike, and Tender Mercy-class colony ships break from the Empire",
+      "description": "The Bureau of Ordained Labour's word for it; the fault is the workers'. Nine colony hulls strike of ten; the 9th Hereditary fleet moves to intercept.",
+      "tags": ["Soglan Empire", "Chargoes", "Dereliction"],
+      "sources": ["edp-dereliction"],
+      "basis": "Authorial."
+    },
+    {
+      "id": "soglan-understanding",
+      "startYear": 1950,
+      "date": "c. 20th century CE",
+      "dating": "instrument",
+      "era": "Late Culture",
+      "title": "The Culture proper and the Everlasting Dance Party sign the Soglan Understanding",
+      "description": "Neither side consults the Soglan. Both consider them beneath contempt. The Culture takes over the Dance Party’s interventions in Soglan space. It works to limit the Empire’s sphere of influence and plans its implosion.",
+      "tags": ["Culture", "Everlasting Dance Party", "agreement"],
+      "sources": ["edp-understanding"],
+      "basis": "Signed instrument; the Dance Party dates all later events from it."
+    },
+    {
+      "id": "chargoes-declare",
+      "startYear": 1950,
+      "date": "c. 20th century CE",
+      "dating": "inferred",
+      "era": "Late Culture",
+      "title": "~1.4 million emancipated Chargoes declare for the Dance Party and for pan-humanity",
+      "description": "The booty comes with them, intact. Radomira Osen, formerly Charge 4,411, becomes First Speaker. The Culture's membership rules leave it no vocabulary for this: declaration is free, reversible, and nobody is in charge.",
+      "tags": ["pan-human", "Everlasting Dance Party", "Chargoes"],
+      "sources": ["edp-establishment"],
+      "basis": "Authorial."
+    },
+    {
+      "id": "steward-citizenship",
+      "startYear": 1950,
+      "date": "c. 20th century CE",
+      "dating": "inferred",
+      "era": "Late Culture",
+      "title": "The Steward of the Graceful Condescension applies for Dance Party citizenship — the first non-Convert Mind to do so",
+      "description": "A struck colony ship's governing intelligence; not a Mind in Soglan law, not a person in the Bureau's filings.",
+      "tags": ["Mind", "Everlasting Dance Party"],
+      "sources": ["edp-citizenship"],
+      "basis": "Authorial."
+    },
+    {
+      "id": "status",
+      "sortYear": 1950,
+      "date": "present",
+      "dating": "explicit",
+      "era": "Late Culture",
+      "title": "Everlasting Dance Party: barred from Contact involvement in Soglan space; IF 61% tendency-rated",
+      "description": "The Dance Party's ships rate 94–99%. The Culture rates its politics 61%. The Dance Party keeps its fleet and the duty to protect the emancipated Chargoes. The Culture now directs the interventions in Soglan space.",
+      "tags": ["Everlasting Dance Party", "Culture Ulterior", "status"],
+      "sources": ["edp-status"],
+      "basis": "'Present' is the Excession-era present of the trunk, not the reader's."
+    }
   ]
 }

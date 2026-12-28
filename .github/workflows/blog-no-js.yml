@@ -83,6 +83,8 @@ jobs:
           /tmp/blog-tests/bin/python -m playwright install --with-deps chromium
       - name: Read and navigate without site JavaScript
         run: /tmp/blog-tests/bin/python .github/tests/browser_static_blog.py _site
+      - name: Test the Culture timeline and EDP branch in Chromium
+        run: /tmp/blog-tests/bin/python .github/tests/browser_culture_timeline.py _site
       - name: Test PNG and JPEG glitch studio in Chromium
         run: /tmp/blog-tests/bin/python .github/tests/browser_glitch_studio.py _site
       - name: Test liquid glass rendering and controls in Chromium
