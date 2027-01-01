@@ -80,5 +80,14 @@
       "published_on": "2026-12-31"
     }
   ],
-  "pending": null
+  "pending": {
+    "title": "RFL devlog — 2026-11-14",
+    "source_date": "2026-11-14",
+    "uris": [
+      "at://did:plc:co5a6hz2j6p5flyejvkc4aaf/app.bsky.feed.post/3n2b42ps4s22n"
+    ],
+    "media_urls": [
+      "https://raw.githubusercontent.com/KO0I/KO0I.github.io/0be6d2c47feaa0f02f7e6253c188af2f8c3994de/images/itch-devlogs/2026-11-14/3n2b42ps4s22n-1.jpg"
+    ]
+  }
 }
